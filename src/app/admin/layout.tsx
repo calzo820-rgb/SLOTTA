@@ -33,8 +33,8 @@ export default async function AdminLayout({
         allowedPages={mem.allowed_pages}
         setupPending={setupPending}
       />
-      <SetupReturnBanner visible={setupPending} />
       <div>{children}</div>
+      <SetupReturnBanner visible={setupPending} />
     </>
   )
 }
