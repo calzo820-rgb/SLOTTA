@@ -84,7 +84,7 @@ export default function SetupReturnBanner({ visible }: { visible: boolean }) {
       window.removeEventListener('focus', refreshStatus)
       document.removeEventListener('visibilitychange', refreshOnVisible)
     }
-  }, [visible, section?.id])
+  }, [visible, section])
 
   if (!visible || pathname === '/admin/setup') return null
 
