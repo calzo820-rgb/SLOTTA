@@ -471,7 +471,9 @@ service_staff_count: staffCountValue,
   }
 
   const saveAllRef = useRef(saveAll)
-  saveAllRef.current = saveAll
+  useEffect(() => {
+    saveAllRef.current = saveAll
+  }, [saveAll])
 
   const orderedRows = useMemo(() => {
     const m = new Map(rows.map(r => [r.dow, r]))
