@@ -2,7 +2,17 @@ import { redirect } from 'next/navigation'
 import type { MyMembership } from '@/lib/authz'
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin'
 import { getNowInTimeZone } from '@/lib/bookingRequest'
-import { getManagerSetupSteps, hasManagerBookableSlotOnDate, shouldRequireManagerSetup, type SetupAvailabilitySettings, type SetupBusySlot, type SetupHours, type SetupService, type SetupStaff, type SetupStaffHours } from '@/lib/managerOnboarding'
+import {
+  getManagerSetupSteps,
+  hasManagerBookableSlotOnDate,
+  shouldRequireManagerSetup,
+  type SetupAvailabilitySettings,
+  type SetupBusySlot,
+  type SetupHours,
+  type SetupService,
+  type SetupStaff,
+  type SetupStaffHours,
+} from '@/lib/managerOnboarding'
 import type { AvailabilityClosure } from '@/lib/bookingSlots'
 
 export type ManagerSetupSnapshot = {
