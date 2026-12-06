@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useSetupMobileAction } from './SetupActionContext'
 import { useEffect, useState } from 'react'
 
 type SetupSection = {
@@ -45,6 +46,7 @@ type SectionStatus = 'loading' | 'complete' | 'incomplete' | 'error'
 
 export default function SetupReturnBanner({ visible }: { visible: boolean }) {
   const pathname = usePathname()
+  const { mobileAction } = useSetupMobileAction()
   const section = SECTION_BY_PATH.find(({ path }) => pathname === path || pathname.startsWith(`${path}/`))?.section
   const [sectionStatus, setSectionStatus] = useState<SectionStatus>('loading')
 
@@ -82,7 +84,7 @@ export default function SetupReturnBanner({ visible }: { visible: boolean }) {
       window.removeEventListener('focus', refreshStatus)
       document.removeEventListener('visibilitychange', refreshOnVisible)
     }
-  }, [visible, section?.id])
+  }, [visible, section])
 
   if (!visible || pathname === '/admin/setup') return null
 
@@ -143,9 +145,19 @@ export default function SetupReturnBanner({ visible }: { visible: boolean }) {
               Torna alla guida
             </Link>
           </div>
+          {mobileAction && (
+            <button
+              type="button"
+              onClick={mobileAction.onClick}
+              disabled={mobileAction.disabled}
+              className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#FFC145] px-4 text-sm font-black text-[#0F1D2D] shadow-sm transition hover:bg-[#F5B52F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F1D2D] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 md:hidden"
+            >
+              {mobileAction.label}
+            </button>
+          )}
         </div>
       </div>
-      <div aria-hidden="true" className="h-20" />
+      <div aria-hidden="true" className={mobileAction ? 'h-40 md:h-20' : 'h-24 md:h-20'} />
     </>
   )
 }

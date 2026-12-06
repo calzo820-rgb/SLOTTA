@@ -41,9 +41,13 @@ export async function POST() {
     if (response) return response
     const result = await completeManagerSetup(tenantId!)
     if (!result.ok) {
+      const noAvailability = result.reason === 'no_availability'
       return NextResponse.json(
         {
-          error: 'Completa prima orari, operatore e servizio.',
+          code: noAvailability ? 'NO_BOOKABLE_SLOT' : 'SETUP_INCOMPLETE',
+          error: noAvailability
+            ? 'Non è stato trovato uno slot prenotabile nei prossimi 14 giorni. Controlla orari, chiusure, servizio e operatori, poi ripeti la verifica.'
+            : 'Completa prima orari, operatore e servizio.',
           steps: result.snapshot.steps,
         },
         { status: 422, headers: privateHeaders },

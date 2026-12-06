@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { getNowInTimeZone } from '@/lib/bookingRequest'
 import type { AvailabilityClosure } from '@/lib/bookingSlots'
 import {
+  canCompleteInitialSetup,
   hasManagerBookableSlotOnDate,
   type SetupAvailabilitySettings,
   type SetupBusySlot,
@@ -202,15 +203,23 @@ export default function SetupWizard() {
   }
 
   async function finishSetup() {
-    if (!configComplete) return
-    if (!snapshot?.completedAt && !['available', 'none', 'error'].includes(availability)) return
+    if (
+      !snapshot?.completedAt &&
+      !canCompleteInitialSetup(configComplete, availability)
+    ) return
 
     setSaving(true)
     setError(null)
     try {
       const response = await fetch('/api/admin/setup-progress', { method: 'POST' })
-      const payload = await response.json() as SetupPayload & { error?: string }
-      if (!response.ok) throw new Error(payload.error || 'Impossibile completare la configurazione.')
+      const payload = await response.json() as SetupPayload & {
+        error?: string
+        code?: string
+      }
+      if (!response.ok) {
+        if (payload.code === 'NO_BOOKABLE_SLOT') setAvailability('none')
+        throw new Error(payload.error || 'Impossibile completare la configurazione.')
+      }
       setSnapshot(payload)
       router.replace('/admin/service-bookings')
       router.refresh()
@@ -227,7 +236,6 @@ export default function SetupWizard() {
   }
 
   const alreadyCompleted = Boolean(snapshot?.completedAt)
-  const checkDone = ['available', 'none', 'error'].includes(availability)
 
   return (
     <main className="min-h-[calc(100vh-5rem)] bg-[#F2F4F7] px-4 py-6 pb-24 text-[#0F1D2D] md:px-6">
@@ -252,7 +260,7 @@ export default function SetupWizard() {
         <ol className="grid gap-3">
           {STEPS.map((step, index) => {
             const complete = step.id === 'availability'
-              ? availability === 'available' || availability === 'none' || alreadyCompleted
+              ? availability === 'available' || alreadyCompleted
               : configSteps.find(item => item.id === step.id)?.complete === true
             return (
               <li key={step.id} className={`rounded-3xl border bg-white p-4 shadow-sm sm:p-5 ${complete ? 'border-teal-200' : 'border-slate-200'}`}>
@@ -283,8 +291,8 @@ export default function SetupWizard() {
                           {availability === 'checking' ? `Controllo in corso (${checkedDays}/14)…` : availability === 'available' || availability === 'none' || availability === 'error' ? 'Ricontrolla disponibilità' : 'Verifica disponibilità'}
                         </button>
                         {availability === 'available' && <p role="status" className="mt-3 text-sm font-semibold text-teal-800">Ho trovato almeno uno slot prenotabile: la pagina pubblica può ricevere prenotazioni.</p>}
-                        {availability === 'none' && <p role="status" className="mt-3 text-sm font-semibold text-amber-800">Non ci sono slot liberi nei prossimi 14 giorni. Se orari e configurazione sono corretti, puoi comunque completare la guida.</p>}
-                        {availability === 'error' && <p role="alert" className="mt-3 text-sm font-semibold text-amber-800">Non sono riuscito a verificare la disponibilità. Puoi riprovare o completare comunque dopo aver controllato i passaggi precedenti.</p>}
+                        {availability === 'none' && <p role="status" className="mt-3 text-sm font-semibold text-amber-800">Non ho trovato slot prenotabili nei prossimi 14 giorni. Controlla orari, chiusure, servizio e operatori, poi ripeti la verifica per completare la guida.</p>}
+                        {availability === 'error' && <p role="alert" className="mt-3 text-sm font-semibold text-amber-800">Non sono riuscito a verificare la disponibilità. La guida non può essere completata finché il controllo non riesce; riprova tra poco.</p>}
                       </div>
                     )}
                   </div>
@@ -298,10 +306,10 @@ export default function SetupWizard() {
           <button
             type="button"
             onClick={() => void finishSetup()}
-            disabled={!configComplete || saving || availability === 'checking' || !checkDone}
+            disabled={!configComplete || saving || availability !== 'available'}
             className="min-h-12 rounded-2xl bg-[#FFC145] px-5 py-3 text-base font-black text-[#0F1D2D] shadow-sm hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {saving ? 'Completo la configurazione…' : availability === 'error' ? 'Completa comunque' : availability === 'none' ? 'Completa e accedi alla dashboard' : 'Completa configurazione'}
+            {saving ? 'Completo la configurazione…' : availability === 'none' ? 'Nessuno slot disponibile' : availability === 'error' ? 'Verifica non riuscita' : 'Completa configurazione'}
           </button>
         ) : (
           <button type="button" onClick={() => router.push('/admin/service-bookings')} className="min-h-12 rounded-2xl bg-[#FFC145] px-5 py-3 text-base font-black text-[#0F1D2D] shadow-sm hover:brightness-95">
