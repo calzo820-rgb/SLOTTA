@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation'
 import type { MyMembership } from '@/lib/authz'
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin'
-import { getManagerSetupSteps, shouldRequireManagerSetup, type SetupHours, type SetupService, type SetupStaff, type SetupStaffHours } from '@/lib/managerOnboarding'
+import { getNowInTimeZone } from '@/lib/bookingRequest'
+import { getManagerSetupSteps, hasManagerBookableSlotOnDate, shouldRequireManagerSetup, type SetupAvailabilitySettings, type SetupBusySlot, type SetupHours, type SetupService, type SetupStaff, type SetupStaffHours } from '@/lib/managerOnboarding'
+import type { AvailabilityClosure } from '@/lib/bookingSlots'
 
 export type ManagerSetupSnapshot = {
   completedAt: string | null
@@ -103,10 +105,150 @@ export async function loadManagerSetupSnapshot(
   }
 }
 
+async function hasBookableSlotInNext14Days(
+  tenantId: string,
+  snapshot: ManagerSetupSnapshot,
+) {
+  const db = getSupabaseAdmin()
+  const dates = Array.from({ length: 14 }, (_, dayIndex) => {
+    const date = new Date(`${snapshot.timezone ? getNowInTimeZone(snapshot.timezone).date : getNowInTimeZone('Europe/Rome').date}T00:00:00Z`)
+    date.setUTCDate(date.getUTCDate() + dayIndex)
+    return date.toISOString().slice(0, 10)
+  })
+  const startDate = dates[0]
+  const endDate = dates[dates.length - 1]
+  const nowIso = new Date().toISOString()
+
+  const [
+    settingsResult,
+    staffResult,
+    tenantHoursResult,
+    staffHoursResult,
+    closuresResult,
+    bookingsResult,
+    holdsResult,
+  ] = await Promise.all([
+    db
+      .from('tenant_settings')
+      .select('slot_minutes, service_staff_count, lead_minutes')
+      .eq('tenant_id', tenantId)
+      .maybeSingle(),
+    db
+      .from('staff_members')
+      .select('id, is_active, position')
+      .eq('tenant_id', tenantId)
+      .eq('is_active', true)
+      .order('position', { ascending: true }),
+    db
+      .from('tenant_hours')
+      .select('dow, is_closed, open_time_am, close_time_am, pm_enabled, has_split, open_time_pm, close_time_pm, open_time, close_time')
+      .eq('tenant_id', tenantId),
+    db
+      .from('staff_hours')
+      .select('staff_id, dow, is_closed, open_time_am, close_time_am, pm_enabled, open_time_pm, close_time_pm')
+      .eq('tenant_id', tenantId),
+    db
+      .from('closures')
+      .select('staff_id, closure_type, start_date, end_date, all_day, start_time, end_time')
+      .eq('tenant_id', tenantId)
+      .lte('start_date', endDate)
+      .gte('end_date', startDate),
+    db
+      .from('service_bookings')
+      .select('booking_date, service_id, staff_id, booking_time, status, checkout_pending')
+      .eq('tenant_id', tenantId)
+      .gte('booking_date', startDate)
+      .lte('booking_date', endDate)
+      .neq('status', 'cancelled'),
+    db
+      .from('service_booking_holds')
+      .select('booking_date, service_id, staff_id, booking_time, status, expires_at')
+      .eq('tenant_id', tenantId)
+      .gte('booking_date', startDate)
+      .lte('booking_date', endDate)
+      .eq('status', 'pending')
+      .gt('expires_at', nowIso),
+  ])
+
+  const firstError = [
+    settingsResult.error,
+    staffResult.error,
+    tenantHoursResult.error,
+    staffHoursResult.error,
+    closuresResult.error,
+    bookingsResult.error,
+    holdsResult.error,
+  ].find(Boolean)
+  if (firstError) throw firstError
+
+  const now = getNowInTimeZone(snapshot.timezone || 'Europe/Rome')
+  const settings = (settingsResult.data || null) as SetupAvailabilitySettings | null
+  const staff = (staffResult.data || []) as SetupStaff[]
+  const tenantHours = (tenantHoursResult.data || []) as SetupHours[]
+  const staffHours = (staffHoursResult.data || []) as SetupStaffHours[]
+  const closures = (closuresResult.data || []) as Array<
+    AvailabilityClosure & { start_date: string; end_date: string }
+  >
+  const busySlots: Array<SetupBusySlot & { booking_date: string }> = [
+    ...((bookingsResult.data || []) as Array<SetupBusySlot & {
+      booking_date: string
+      status: string | null
+      checkout_pending: boolean | null
+    }>).filter(booking => booking.checkout_pending !== true),
+    ...((holdsResult.data || []) as Array<SetupBusySlot & {
+      booking_date: string
+      status: string | null
+      expires_at: string
+    }>),
+  ]
+  const durationByServiceId = Object.fromEntries(
+    snapshot.services.map(service => [
+      service.id,
+      Number(service.duration_minutes) || 0,
+    ]),
+  )
+
+  for (const date of dates) {
+    const dow = new Date(`${date}T00:00:00Z`).getUTCDay()
+    const dateBusySlots = busySlots
+      .filter(slot => slot.booking_date === date)
+      .map(({ booking_date: _bookingDate, ...slot }) => slot)
+    const dateClosures = closures.filter(
+      closure => closure.start_date <= date && closure.end_date >= date,
+    )
+
+    for (const service of snapshot.services) {
+      if (
+        hasManagerBookableSlotOnDate({
+          date,
+          currentDate: now.date,
+          currentMinutes: now.minutes,
+          serviceId: service.id,
+          durationByServiceId,
+          settings,
+          staff,
+          tenantHours: tenantHours.find(row => row.dow === dow) || null,
+          staffHours: staffHours.filter(row => row.dow === dow),
+          closures: dateClosures,
+          busySlots: dateBusySlots,
+        })
+      ) {
+        return true
+      }
+    }
+  }
+
+  return false
+}
+
 export async function completeManagerSetup(tenantId: string) {
   const snapshot = await loadManagerSetupSnapshot(tenantId)
   if (snapshot.steps.some(step => !step.complete)) {
-    return { ok: false as const, snapshot }
+    return { ok: false as const, reason: 'configuration_incomplete' as const, snapshot }
+  }
+
+  if (!(await hasBookableSlotInNext14Days(tenantId, snapshot))) {
+    return { ok: false as const, reason: 'no_availability' as const, snapshot }
   }
 
   const db = getSupabaseAdmin()
