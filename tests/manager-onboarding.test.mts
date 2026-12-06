@@ -187,7 +187,7 @@ test('requires a found slot and a successful database check before onboarding ca
   assert.equal(shouldRequireManagerSetup('2026-11-23T10:00:00.000Z', true), true)
 })
 
-test('no availability is a separate result and does not change the completion rules', () => {
+test('a salon closure leaves valid configuration saved but removes every slot', () => {
   const available = hasManagerBookableSlotOnDate({
     date: '2026-11-24',
     currentDate: '2026-11-23',
@@ -206,6 +206,15 @@ test('no availability is a separate result and does not change the completion ru
     getManagerSetupSteps({ tenantHours, staff, staffHours, services }).map(step => step.complete),
     [true, true, true],
   )
+})
+
+test('places the mobile save action beside the guide action with safe-area padding', () => {
+  const hours = readSource('app/admin/hours/hours-client.tsx')
+  const bottomBar = readSource('app/admin/setup/SetupReturnBanner.tsx')
+  assert.match(hours, /!setupPending && !savedFlag/)
+  assert.match(hours, /setMobileAction\(/)
+  assert.match(bottomBar, /onClick=\{mobileAction\.onClick\}/)
+  assert.match(bottomBar, /env\(safe-area-inset-bottom\)/)
 })
 
 test('gates ordinary admin pages while keeping setup sections reachable', () => {
