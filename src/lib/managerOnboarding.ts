@@ -116,6 +116,29 @@ export function getManagerSetupSteps(input: {
   ]
 }
 
+export type SetupAvailabilityStatus =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'none'
+  | 'error'
+
+export function canCompleteInitialSetup(
+  configurationComplete: boolean,
+  availability: SetupAvailabilityStatus,
+) {
+  return configurationComplete && availability === 'available'
+}
+
+export function shouldRequireManagerSetup(
+  completedAt: string | null | undefined,
+  verificationUnavailable = false,
+) {
+  // A failed status lookup must never silently let a new manager bypass setup.
+  // Existing active tenants were backfilled during the deployed migration.
+  return verificationUnavailable || !completedAt
+}
+
 export type SetupAvailabilitySettings = {
   slot_minutes?: number | null
   service_staff_count?: number | null
