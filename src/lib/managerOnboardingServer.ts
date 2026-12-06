@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import type { MyMembership } from '@/lib/authz'
 import { getSupabaseAdmin } from '@/lib/supabaseAdmin'
-import { getManagerSetupSteps, type SetupHours, type SetupService, type SetupStaff, type SetupStaffHours } from '@/lib/managerOnboarding'
+import { getManagerSetupSteps, shouldRequireManagerSetup, type SetupHours, type SetupService, type SetupStaff, type SetupStaffHours } from '@/lib/managerOnboarding'
 
 export type ManagerSetupSnapshot = {
   completedAt: string | null
@@ -25,12 +25,12 @@ export async function isManagerSetupPending(tenantId: string): Promise<boolean> 
       .eq('id', tenantId)
       .maybeSingle()
 
-    // Fail open on infrastructure/schema errors so an onboarding problem
-    // cannot lock an existing manager out of the dashboard.
-    if (error || !data) return false
-    return !data.setup_completed_at
+    return shouldRequireManagerSetup(
+      data?.setup_completed_at,
+      Boolean(error || !data),
+    )
   } catch {
-    return false
+    return shouldRequireManagerSetup(null, true)
   }
 }
 
