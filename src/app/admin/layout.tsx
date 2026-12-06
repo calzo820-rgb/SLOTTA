@@ -3,6 +3,7 @@ import AdminTopBar from './admin-topbar'
 import { getMyMembership, requireAuth } from '@/lib/authz'
 import { isManagerSetupPending } from '@/lib/managerOnboardingServer'
 import SetupReturnBanner from './setup/SetupReturnBanner'
+import { SetupActionProvider } from './setup/SetupActionContext'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default async function AdminLayout({
     : false
 
   return (
-    <>
+    <SetupActionProvider enabled={setupPending}>
       <AdminTopBar
         tenantId={mem.tenant_id}
         role={mem.role}
@@ -35,6 +36,6 @@ export default async function AdminLayout({
       />
       <div>{children}</div>
       <SetupReturnBanner visible={setupPending} />
-    </>
+    </SetupActionProvider>
   )
 }
