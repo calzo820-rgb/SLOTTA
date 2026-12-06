@@ -212,8 +212,14 @@ export default function SetupWizard() {
     setError(null)
     try {
       const response = await fetch('/api/admin/setup-progress', { method: 'POST' })
-      const payload = await response.json() as SetupPayload & { error?: string }
-      if (!response.ok) throw new Error(payload.error || 'Impossibile completare la configurazione.')
+      const payload = await response.json() as SetupPayload & {
+        error?: string
+        code?: string
+      }
+      if (!response.ok) {
+        if (payload.code === 'NO_BOOKABLE_SLOT') setAvailability('none')
+        throw new Error(payload.error || 'Impossibile completare la configurazione.')
+      }
       setSnapshot(payload)
       router.replace('/admin/service-bookings')
       router.refresh()
