@@ -110,8 +110,9 @@ async function hasBookableSlotInNext14Days(
   snapshot: ManagerSetupSnapshot,
 ) {
   const db = getSupabaseAdmin()
+  const now = getNowInTimeZone(snapshot.timezone || 'Europe/Rome')
   const dates = Array.from({ length: 14 }, (_, dayIndex) => {
-    const date = new Date(`${snapshot.timezone ? getNowInTimeZone(snapshot.timezone).date : getNowInTimeZone('Europe/Rome').date}T00:00:00Z`)
+    const date = new Date(`${now.date}T00:00:00Z`)
     date.setUTCDate(date.getUTCDate() + dayIndex)
     return date.toISOString().slice(0, 10)
   })
@@ -181,7 +182,6 @@ async function hasBookableSlotInNext14Days(
   ].find(Boolean)
   if (firstError) throw firstError
 
-  const now = getNowInTimeZone(snapshot.timezone || 'Europe/Rome')
   const settings = (settingsResult.data || null) as SetupAvailabilitySettings | null
   const staff = (staffResult.data || []) as SetupStaff[]
   const tenantHours = (tenantHoursResult.data || []) as SetupHours[]
@@ -212,7 +212,11 @@ async function hasBookableSlotInNext14Days(
     const dow = new Date(`${date}T00:00:00Z`).getUTCDay()
     const dateBusySlots = busySlots
       .filter(slot => slot.booking_date === date)
-      .map(({ booking_date: _bookingDate, ...slot }) => slot)
+      .map(slot => ({
+        service_id: slot.service_id,
+        staff_id: slot.staff_id,
+        booking_time: slot.booking_time,
+      }))
     const dateClosures = closures.filter(
       closure => closure.start_date <= date && closure.end_date >= date,
     )
