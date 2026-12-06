@@ -515,10 +515,7 @@ const settingsInvalid =
   staffCountValue <= 0
 
 useEffect(() => {
-  if (!setupPending || !isOwner) {
-    setMobileAction(null)
-    return
-  }
+  if (!setupPending || !isOwner) return
 
   setMobileAction({
     label: savedFlag ? 'Tutto salvato' : saving ? 'Salvataggio…' : 'Salva modifiche',
