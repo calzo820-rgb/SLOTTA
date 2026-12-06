@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSetupMobileAction } from '../setup/SetupActionContext'
 import { supabase } from '@/lib/supabaseClient'
 import type { HoursRow, Settings, MobileSections } from './types'
 import { DOW_LABEL, DOW_ORDER } from './constants'
@@ -49,6 +50,7 @@ export default function HoursClient({
   tenantId: string
   isOwner: boolean
 }) {
+  const { enabled: setupPending, setMobileAction } = useSetupMobileAction()
   const [rows, setRows] = useState<HoursRow[]>([])
   const [settings, setSettings] = useState<Settings>({
   slot_minutes: '30',
@@ -468,6 +470,9 @@ service_staff_count: staffCountValue,
     }
   }
 
+  const saveAllRef = useRef(saveAll)
+  saveAllRef.current = saveAll
+
   const orderedRows = useMemo(() => {
     const m = new Map(rows.map(r => [r.dow, r]))
     return DOW_ORDER.map(d => m.get(d) || defaultRow(d))
@@ -508,6 +513,33 @@ const settingsInvalid =
   !settings.service_staff_count.trim() ||
   !Number.isFinite(staffCountValue) ||
   staffCountValue <= 0
+
+useEffect(() => {
+  if (!setupPending || !isOwner) {
+    setMobileAction(null)
+    return
+  }
+
+  setMobileAction({
+    label: savedFlag ? 'Tutto salvato' : saving ? 'Salvataggio…' : 'Salva modifiche',
+    disabled: saving || loading || !tenantId || settingsInvalid || savedFlag,
+    onClick: () => {
+      void saveAllRef.current()
+    },
+  })
+
+  return () => setMobileAction(null)
+}, [
+  setupPending,
+  isOwner,
+  saving,
+  loading,
+  tenantId,
+  settingsInvalid,
+  savedFlag,
+  setMobileAction,
+])
+
   return (
   <main className="min-h-screen bg-[#F2F4F7] px-4 py-5 pb-24 text-[#0F1D2D] md:px-6 md:pb-8">
     <div className="mx-auto grid max-w-7xl gap-5">
@@ -1137,13 +1169,16 @@ const settingsInvalid =
     </div>
   </div>
 </Card>
-     {!savedFlag && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white p-3 shadow-[0_-10px_30px_rgba(15,29,45,0.08)] md:hidden">
+     {!setupPending && !savedFlag && (
+        <div
+          className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white p-3 shadow-[0_-10px_30px_rgba(15,29,45,0.08)] md:hidden"
+          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+        >
           <button
             type="button"
             onClick={saveAll}
             disabled={saving || loading || !tenantId || settingsInvalid}
-            className="w-full rounded-2xl bg-[#FFC145] px-4 py-3 text-sm font-black text-[#0F1D2D] shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full min-h-11 rounded-2xl bg-[#FFC145] px-4 py-3 text-sm font-black text-[#0F1D2D] shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? 'Salvataggio…' : 'Salva modifiche'}
           </button>
