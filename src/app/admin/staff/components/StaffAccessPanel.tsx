@@ -98,8 +98,8 @@ export function StaffAccessPanel({
         <div className="grid gap-2">
           <div>
             <div className="text-sm font-bold text-[#0F1D2D]">Pagine consentite</div>
-            <div className="mt-1 text-xs text-slate-500">
-              Lo staff vedrà solo le sezioni selezionate.
+            <div className="mt-1 text-sm text-slate-600">
+              Questi permessi valgono per chi accede al gestionale; non determinano quali appuntamenti può svolgere un operatore.
             </div>
           </div>
 
@@ -126,8 +126,8 @@ export function StaffAccessPanel({
             })}
           </div>
 
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
-            Per sicurezza, “Impostazioni” e “Staff & accessi” restano solo al gestore.
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm leading-5 text-amber-900">
+            Il permesso “Orari & capacità” consente di gestire gli orari, ma le altre Impostazioni e gli Accessi staff restano riservati al gestore.
           </div>
         </div>
 
