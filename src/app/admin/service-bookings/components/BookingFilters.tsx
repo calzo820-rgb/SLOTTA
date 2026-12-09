@@ -44,10 +44,12 @@ export function BookingFilters({
         <button
           type="button"
           onClick={() => setMobileFiltersOpen(v => !v)}
-          className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-[#F8FAFC] text-lg font-black text-[#0F1D2D] md:hidden"
-          aria-label="Filtri"
+          className={`flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-2xl border px-3 text-sm font-black shadow-sm transition md:hidden ${mobileFiltersOpen ? 'border-[#0F1D2D] bg-[#0F1D2D] text-white' : 'border-[#1FA7A6] bg-[#E9F8F7] text-[#0F1D2D]'}`}
+          aria-label={mobileFiltersOpen ? 'Nascondi filtri' : 'Mostra filtri'}
+          aria-expanded={mobileFiltersOpen}
         >
-          ☰
+          <span aria-hidden="true">☷</span>
+          <span>Filtri</span>
         </button>
       </div>
 

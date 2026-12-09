@@ -11,6 +11,7 @@ import {
   dateToYMD,
   getMonday,
   calendarBookingVisual,
+  statusChip,
 } from './utils'
 import { BookingDrawer } from '../service-bookings/components/BookingDrawer'
 export default function ServiceCalendarClient({ tenantId }: { tenantId: string }) {
@@ -620,6 +621,7 @@ const calendarBookingHeightGap = calendarExpanded ? 4 : 6
                       {list.map(b => {
   const svc = serviceById[b.service_id]
   const visual = calendarBookingVisual(b)
+  const status = statusChip(b.status)
   const duration = svc?.duration_minutes || 30
   const span = Math.max(
     1,
@@ -641,7 +643,17 @@ const calendarBookingHeightGap = calendarExpanded ? 4 : 6
       title={`${b.customer_name} · ${svc?.name || 'Servizio'} · ${fmtTime(
         b.booking_time,
       )}`}
-    />
+      aria-label={`${b.customer_name}, ${svc?.name || 'Servizio'}, ${fmtTime(b.booking_time)}, stato ${status.label}. Apri i dettagli.`}
+    >
+      <span className="block truncate px-1 pt-0.5 text-left text-[10px] font-black leading-tight sm:text-[11px]">
+        {b.customer_name} · {fmtTime(b.booking_time)}
+      </span>
+      {span >= 2 ? (
+        <span className="block truncate px-1 pb-0.5 text-left text-[9px] leading-tight opacity-90 sm:text-[10px]">
+          {svc?.name || 'Servizio'}
+        </span>
+      ) : null}
+    </button>
   )
 })}
                     </div>
@@ -906,10 +918,12 @@ const span = Math.max(
   Math.ceil((svc?.duration_minutes || 30) / slotStepMinutes),
 )
 const visual = calendarBookingVisual(b)
+const status = statusChip(b.status)
           return (
             <div
               key={b.id}
               role="button"
+              aria-label={`${b.customer_name}, ${svc?.name || 'Servizio'}, ${fmtTime(b.booking_time)}, stato ${status.label}. Apri i dettagli.`}
               tabIndex={0}
               onClick={() => openDrawer(b.id)}
               onKeyDown={e => {
@@ -926,7 +940,20 @@ style={{
   height: `${span * calendarRowHeight - calendarBookingHeightGap}px`,
 }}
             >
-             
+              <div className="flex items-start justify-between gap-1 px-2 pt-1 text-left text-[11px] font-black leading-tight">
+                <span className="min-w-0 truncate">{b.customer_name}</span>
+                <span className="shrink-0">{fmtTime(b.booking_time)}</span>
+              </div>
+              {span >= 2 ? (
+                <div className="truncate px-2 pt-0.5 text-left text-[10px] font-semibold leading-tight">
+                  {svc?.name || 'Servizio'}
+                </div>
+              ) : null}
+              {span >= 3 ? (
+                <div className="px-2 pt-1 text-left text-[9px] font-black leading-tight">
+                  Stato: {status.label}
+                </div>
+              ) : null}
             </div>
           )
         })}
