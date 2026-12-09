@@ -200,8 +200,12 @@ const visibleClosures = closures
         </div>
       ) : null}
 
-      {/* NUOVA CHIUSURA */}
-      <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
+      {/* Form secondario: l'elenco delle chiusure è la vista principale. */}
+      <details className="group order-2 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 bg-[#FFC145] px-5 py-4 text-sm font-black text-[#0F1D2D] marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1FA7A6]">
+          <span>+ Nuova chiusura</span>
+          <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
+        </summary>
         <div className="border-b border-slate-100 bg-[#F8FAFC] px-5 py-4">
           <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6]">
             Nuova chiusura
@@ -353,10 +357,10 @@ const visibleClosures = closures
             </button>
           </div>
         </div>
-      </section>
+      </details>
 
       {/* CHIUSURE INSERITE */}
-      <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
+      <section className="order-1 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-[#F8FAFC] px-5 py-4">
           <div>
             <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6]">

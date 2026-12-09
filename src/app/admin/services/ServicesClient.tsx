@@ -350,16 +350,18 @@ async function deleteRow(id: string) {
 
 <ToastMessage toast={toast} />
 
-      {/* NUOVO SERVIZIO */}
-      <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
+      {/* Form secondario: l'elenco dei servizi resta la vista principale. */}
+      <details
+        className="group order-2 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm"
+        open={services.length === 0 && !loading}
+      >
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 bg-[#FFC145] px-5 py-4 text-sm font-black text-[#0F1D2D] marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1FA7A6]">
+          <span>+ Nuovo servizio</span>
+          <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
+        </summary>
         <div className="border-b border-slate-100 bg-[#F8FAFC] px-5 py-4">
-          <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6]">
-            Nuovo servizio
-          </p>
-          <h2 className="mt-1 text-xl font-black text-[#0F1D2D]">
-            Aggiungi un servizio
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <h2 className="text-lg font-black text-[#0F1D2D]">Aggiungi un servizio</h2>
+          <p className="mt-1 text-sm text-slate-600">
             Inserisci nome, durata, prezzo e immagine visibile nella pagina cliente.
           </p>
         </div>
@@ -505,10 +507,10 @@ async function deleteRow(id: string) {
   </div>
 </div>
 </div>
-      </section>
+      </details>
 
       {/* SERVIZI ESISTENTI */}
-      <section className="grid gap-4">
+      <section className="order-1 grid gap-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-black text-[#0F1D2D]">Servizi esistenti</h2>
