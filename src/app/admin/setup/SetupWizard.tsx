@@ -245,7 +245,7 @@ export default function SetupWizard() {
           <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
             {alreadyCompleted ? 'Rivedi la configurazione' : 'Prepariamo la tua attività alle prenotazioni'}
           </h1>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
+          <p className="hidden text-sm leading-6 text-slate-600 md:mt-2 md:block">
             {alreadyCompleted
               ? 'La guida iniziale è già completata. Puoi controllare i dati o verificare di nuovo la pagina pubblica.'
               : `Completa i passaggi in qualsiasi ordine. I dati vengono salvati nelle sezioni esistenti e puoi riprendere quando vuoi. (${completeCount} su 3 configurazioni completate)`}
