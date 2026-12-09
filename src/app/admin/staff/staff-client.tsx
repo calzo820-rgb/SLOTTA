@@ -526,7 +526,7 @@ async function deleteStaffAccess(access: StaffAccess) {
     Staff & accessi
   </h1>
 
-  <p className="text-sm text-slate-600 md:mt-1">
+  <p className="hidden text-sm text-slate-600 md:mt-1">
     Gli operatori ricevono appuntamenti; gli accessi sono account per entrare nel gestionale.
   </p>
 </header>
