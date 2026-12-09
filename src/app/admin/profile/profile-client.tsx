@@ -313,7 +313,7 @@ async function cancelAccountDeletion() {
             Profilo attività
           </h1>
 
-          <p className="text-sm text-slate-600 md:mt-1">
+          <p className="hidden text-sm text-slate-600 md:mt-1">
             Gestisci le informazioni principali della tua attività e i link da condividere.
           </p>
         </header>
