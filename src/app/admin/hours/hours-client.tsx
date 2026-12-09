@@ -553,7 +553,7 @@ useEffect(() => {
       Impostazioni
     </h1>
 
-    <p className="mt-1 text-sm text-slate-600">
+    <p className="hidden text-sm text-slate-600 md:mt-1 md:block">
       Gestisci gli orari, le prenotazioni e le preferenze della tua attività.
     </p>
   </div>
