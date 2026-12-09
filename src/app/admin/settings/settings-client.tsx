@@ -62,7 +62,7 @@ export default function SettingsClient() {
             Impostazioni
           </h1>
 
-          <p className="text-sm text-slate-600 md:mt-1">
+          <p className="hidden text-sm text-slate-600 md:mt-1">
             Gestisci profilo attività, orari, chiusure e accessi dello staff.
           </p>
         </header>
