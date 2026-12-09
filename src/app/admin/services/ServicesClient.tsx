@@ -369,7 +369,7 @@ async function deleteRow(id: string) {
     Servizi
   </h1>
 
-  <p className="text-sm text-slate-600">
+  <p className="hidden text-sm text-slate-600 md:block">
     Crea e modifica i servizi che i clienti potranno prenotare online.
   </p>
 </div>
