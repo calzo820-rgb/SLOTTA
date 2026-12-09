@@ -32,12 +32,12 @@ export function BookingsPageHeader({
       </div>
 
       <div className="grid w-full gap-2 md:w-auto md:min-w-[360px]">
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex w-full justify-center gap-2 md:justify-end">
           <button
             type="button"
             onClick={onToggleSound}
             className={[
-              'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-black shadow-sm transition active:scale-[0.98] md:text-sm',
+              'inline-flex min-w-0 min-h-10 flex-1 basis-0 items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-black shadow-sm transition active:scale-[0.98] md:flex-none md:px-3 md:text-sm',
               soundEnabled
                 ? 'border-[#1FA7A6]/30 bg-[#E6FFFA] text-[#0F766E]'
                 : 'border-slate-200 bg-white text-slate-600 hover:border-[#1FA7A6] hover:text-[#1FA7A6]',
@@ -53,7 +53,7 @@ export function BookingsPageHeader({
               type="button"
               onClick={onToggleNotifications}
               className={[
-                'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-black shadow-sm transition active:scale-[0.98] md:text-sm',
+                'inline-flex min-w-0 min-h-10 flex-1 basis-0 items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-black shadow-sm transition active:scale-[0.98] md:flex-none md:px-3 md:text-sm',
                 notificationsEnabled
                   ? 'border-[#1FA7A6]/30 bg-[#E6FFFA] text-[#0F766E]'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-[#1FA7A6] hover:text-[#1FA7A6]',
