@@ -1,7 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabaseClient'
+import { useSetupMobileAction } from '../setup/SetupActionContext'
 
 type Staff = {
   id: string
@@ -36,8 +37,11 @@ function fmtDate(d: string) {
 }
 
 export default function ClosuresClient({ tenantId }: { tenantId: string }) {
+  const { enabled: setupPending, setMobileAction } = useSetupMobileAction()
   const [staff, setStaff] = useState<Staff[]>([])
   const [closures, setClosures] = useState<Closure[]>([])
+  const [createFormOpen, setCreateFormOpen] = useState(false)
+  const createFormRef = useRef<HTMLDetailsElement>(null)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -95,6 +99,28 @@ const [endTime, setEndTime] = useState('13:00')
     }
   }, [tenantId])
 
+  const openCreateForm = useCallback(() => {
+    setCreateFormOpen(true)
+    window.setTimeout(() => {
+      createFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 0)
+  }, [])
+
+  useEffect(() => {
+    if (!setupPending) {
+      setMobileAction(null)
+      return
+    }
+
+    setMobileAction({
+      label: '+ Nuova chiusura',
+      disabled: loading || saving,
+      onClick: openCreateForm,
+    })
+
+    return () => setMobileAction(null)
+  }, [setupPending, setMobileAction, loading, saving, openCreateForm])
+
   useEffect(() => {
     loadData()
   }, [loadData])
@@ -139,6 +165,7 @@ const payload = {
 
       if (error) throw error
       await loadData()
+      setCreateFormOpen(false)
 } catch (e: unknown) {
   console.error(e)
   const message = e instanceof Error ? e.message : 'Errore nel salvataggio.'
@@ -175,7 +202,7 @@ const visibleClosures = closures
   .filter(c => c.end_date >= today)
   .sort((a, b) => a.start_date.localeCompare(b.start_date))
   return (
-  <main className="min-h-screen bg-[#F2F4F7] px-4 py-5 text-[#0F1D2D] md:px-6">
+  <main className="min-h-screen bg-[#F2F4F7] px-4 py-5 pb-32 text-[#0F1D2D] md:px-6">
     <div className="mx-auto grid max-w-7xl gap-5">
       {/* HEADER */}
       <header className="flex flex-col gap-2">
@@ -201,8 +228,8 @@ const visibleClosures = closures
       ) : null}
 
       {/* Form secondario: l'elenco delle chiusure è la vista principale. */}
-      <details className="group order-2 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 bg-[#FFC145] px-5 py-4 text-sm font-black text-[#0F1D2D] marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1FA7A6]">
+      <details ref={createFormRef} open={createFormOpen} className="group order-2 scroll-mt-24 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
+        <summary onClick={event => { event.preventDefault(); setCreateFormOpen(value => !value) }} className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 bg-[#FFC145] px-5 py-4 text-sm font-black text-[#0F1D2D] marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1FA7A6]">
           <span>+ Nuova chiusura</span>
           <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
         </summary>
@@ -463,6 +490,23 @@ const visibleClosures = closures
         )}
       </section>
     </div>
+    {!setupPending ? (
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-8px_24px_rgba(15,29,45,0.10)] backdrop-blur"
+        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+      >
+        <div className="mx-auto flex max-w-7xl justify-end px-4 pt-3 md:px-6">
+          <button
+            type="button"
+            onClick={openCreateForm}
+            disabled={saving || loading}
+            className="min-h-12 w-full rounded-2xl bg-[#FFC145] px-5 text-sm font-black text-[#0F1D2D] shadow-sm transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60 md:w-auto"
+          >
+            + Nuova chiusura
+          </button>
+        </div>
+      </div>
+    ) : null}
   </main>
 )
 }
