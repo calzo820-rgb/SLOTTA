@@ -104,6 +104,7 @@ export function BookingsTable({
               <tr
                 key={b.id}
                 onClick={() => onOpenBooking(b.id)}
+                title="Clicca per aprire il dettaglio della prenotazione"
                 className={[
   'cursor-pointer border-b border-slate-100 transition',
   isCustomerCancelled

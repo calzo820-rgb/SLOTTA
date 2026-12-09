@@ -26,25 +26,26 @@ export function BookingsPageHeader({
           Prenotazioni
         </h1>
 
-        <p className="text-sm text-slate-600">
+        <p className="hidden text-sm text-slate-600 md:block">
           Gestisci conferme, pagamenti e cancellazioni degli appuntamenti.
         </p>
       </div>
 
       <div className="grid w-full gap-2 md:w-auto md:min-w-[360px]">
-        <div className="grid grid-cols-2 gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <button
             type="button"
             onClick={onToggleSound}
             className={[
-              'h-11 rounded-2xl border px-3 text-xs font-black shadow-sm transition active:scale-[0.98] md:text-sm',
+              'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-black shadow-sm transition active:scale-[0.98] md:text-sm',
               soundEnabled
                 ? 'border-[#1FA7A6]/30 bg-[#E6FFFA] text-[#0F766E]'
                 : 'border-slate-200 bg-white text-slate-600 hover:border-[#1FA7A6] hover:text-[#1FA7A6]',
             ].join(' ')}
             title={soundEnabled ? 'Disattiva suoni' : 'Attiva suoni'}
           >
-            {soundEnabled ? '🔔 Suoni' : '🔕 Suoni'}
+            <span aria-hidden="true">{soundEnabled ? '🔔' : '🔕'}</span>
+            <span>Suoni {soundEnabled ? 'attivi' : 'disattivati'}</span>
           </button>
 
           {notificationsSupported ? (
@@ -52,14 +53,15 @@ export function BookingsPageHeader({
               type="button"
               onClick={onToggleNotifications}
               className={[
-                'h-11 rounded-2xl border px-3 text-xs font-black shadow-sm transition active:scale-[0.98] md:text-sm',
+                'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-black shadow-sm transition active:scale-[0.98] md:text-sm',
                 notificationsEnabled
                   ? 'border-[#1FA7A6]/30 bg-[#E6FFFA] text-[#0F766E]'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-[#1FA7A6] hover:text-[#1FA7A6]',
               ].join(' ')}
               title={notificationsEnabled ? 'Disattiva notifiche' : 'Attiva notifiche'}
             >
-              {notificationsEnabled ? '✅ Notifiche' : '🔔 Notifiche'}
+              <span aria-hidden="true">{notificationsEnabled ? '✅' : '🔔'}</span>
+              <span>Notifiche {notificationsEnabled ? 'attive' : 'disattivate'}</span>
             </button>
           ) : (
             <div />

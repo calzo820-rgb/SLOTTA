@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { isValidBookingDate } from '@/lib/bookingRequest'
 import {
   buildSegments,
   buildSlots,
@@ -81,6 +82,8 @@ export default function ServiceBookingPageClient({ tenant, services }: Props) {
 const [isCancelReturn, setIsCancelReturn] = useState(false)
   const today = useMemo(() => safeIsoTodayLocal(), [])
   const [date, setDate] = useState<string>(today)
+  const [initialDateResolved, setInitialDateResolved] = useState(false)
+  const [noNearAvailability, setNoNearAvailability] = useState(false)
   const [slots, setSlots] = useState<Slot[]>([])
   const [slotsRefreshing, setSlotsRefreshing] = useState(false)
   const [loadingSlots, setLoadingSlots] = useState(false)
@@ -141,6 +144,7 @@ const [onlinePaymentTemporarilyUnavailable, setOnlinePaymentTemporarilyUnavailab
 
   function handleBookingDateChange(value: string) {
     setDate(value)
+    setNoNearAvailability(false)
     setSelectedTime('')
     setIsClosedDay(false)
     setErrorSlots(null)
@@ -236,10 +240,54 @@ try {
     document.removeEventListener('visibilitychange', handleReturnToPage)
   }
 }, [])
+  const firstServiceId = services[0]?.id ?? null
+  useEffect(() => {
+    let cancelled = false
+    const params = new URLSearchParams(window.location.search)
+    const requestedDate = params.get('date')
+    const isCheckoutReturn = params.get('status') === 'cancel'
+
+    if (isCheckoutReturn && requestedDate && isValidBookingDate(requestedDate)) {
+      setDate(requestedDate)
+      setInitialDateResolved(true)
+      return () => { cancelled = true }
+    }
+
+    if (!tenant.id || !firstServiceId) {
+      setInitialDateResolved(true)
+      return () => { cancelled = true }
+    }
+
+    async function findFirstDate() {
+      try {
+        const response = await fetch('/api/public/first-available-date', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tenant_id: tenant.id, service_id: firstServiceId }),
+        })
+        const result = await response.json().catch(() => ({})) as { date?: string | null }
+        if (!response.ok) return
+        if (!cancelled && result.date && isValidBookingDate(result.date)) {
+          setDate(result.date)
+        } else if (!cancelled) {
+          setNoNearAvailability(true)
+        }
+      } catch {
+        // Se la verifica automatica non riesce, il cliente può scegliere la data manualmente.
+      } finally {
+        if (!cancelled) setInitialDateResolved(true)
+      }
+    }
+
+    void findFirstDate()
+    return () => { cancelled = true }
+  }, [tenant.id, firstServiceId])
+
   useEffect(() => {
     let cancelled = false
 
     async function loadSlots() {
+      if (!initialDateResolved) return
       if (!tenant.id || !date) {
         setSlots([])
         return
@@ -538,6 +586,7 @@ const bookings: BookedSlotRow[] = Array.isArray(bookedData.bookings)
     onlinePaymentsAvailable,
     selectedServiceId,
     selectedStaffId,
+    initialDateResolved,
   ])
 
   useEffect(() => {
@@ -913,6 +962,15 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                             Seleziona il giorno in cui vuoi venire.
                           </p>
                         </div>
+                        {!initialDateResolved ? (
+                          <p role="status" className="text-xs font-medium text-slate-500">
+                            Cerco il primo giorno con disponibilità…
+                          </p>
+                        ) : noNearAvailability ? (
+                          <p className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+                            Non risultano orari disponibili nei prossimi 14 giorni. Puoi comunque scegliere un’altra data.
+                          </p>
+                        ) : null}
 
                         {staff.length > 1 && staffSelectionMode === 'client_choice' && isDesktop && (
                           <div className="grid gap-2">

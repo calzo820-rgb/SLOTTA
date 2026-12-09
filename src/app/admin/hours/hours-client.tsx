@@ -553,7 +553,7 @@ useEffect(() => {
       Impostazioni
     </h1>
 
-    <p className="mt-1 text-sm text-slate-600">
+    <p className="hidden text-sm text-slate-600 md:mt-1 md:block">
       Gestisci gli orari, le prenotazioni e le preferenze della tua attività.
     </p>
   </div>
@@ -587,8 +587,9 @@ useEffect(() => {
           {error}
         </div>
       ) : null}
-<div className="grid gap-5">
+<div className="contents">
   <Card
+    className="order-2"
     title="Regole di prenotazione"
     subtitle="Decidi quando i clienti possono prenotare o annullare."
   >
@@ -681,6 +682,7 @@ useEffect(() => {
   </Card>
 
   <Card
+    className="order-3"
     title="Operatori e capacità"
     subtitle="Gestisci quanti appuntamenti puoi accettare e come assegnare gli operatori."
   >
@@ -752,7 +754,7 @@ useEffect(() => {
     </div>
   </Card>
 
-  <div id="payments" className="scroll-mt-6">
+  <div id="payments" className="order-4 scroll-mt-6">
   <Card
     title="Pagamenti"
     subtitle="Gestisci Stripe Connect e scegli come i clienti possono pagare."
@@ -876,6 +878,7 @@ useEffect(() => {
   </div>
 </div>
      <Card
+  className="order-1"
   title="Orari settimanali"
   subtitle="Imposta mattina, pomeriggio, mezze giornate e giorni di chiusura."
   right={

@@ -133,6 +133,18 @@ test('checks shifted operator grids when the public page can offer a 09:15 start
   assert.equal(result, true)
 })
 
+test('public booking page starts from a checked available date and keeps manual fallback', () => {
+  const page = readSource('components/ServiceBookingPageClient.tsx')
+  const route = readSource('app/api/public/first-available-date/route.ts')
+  const server = readSource('lib/managerOnboardingServer.ts')
+  assert.match(page, /api\/public\/first-available-date/)
+  assert.match(page, /if \(!initialDateResolved\) return/)
+  assert.match(page, /Puoi comunque scegliere un’altra data/)
+  assert.match(route, /findFirstBookableDateInNext14Days\(tenantId, snapshot, serviceId\)/)
+  assert.match(route, /\.eq\('tenant_id', tenantId\).*\.eq\('is_active', true\)/s)
+  assert.match(server, /if \(requestedServiceId && service\.id !== requestedServiceId\) continue/)
+})
+
 test('salon and operator closures affect only their intended windows and staff', () => {
   const base = {
     date: '2026-11-24',

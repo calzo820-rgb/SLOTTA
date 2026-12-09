@@ -92,7 +92,8 @@ export function BookingMobileCards({
               <button
                 type="button"
                 onClick={() => onOpenBooking(b.id)}
-                className="w-full text-left active:scale-[0.99]"
+                aria-label={`Apri il dettaglio della prenotazione di ${b.customer_name || 'cliente'}`}
+                className="w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1FA7A6] active:scale-[0.99]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -140,6 +141,9 @@ export function BookingMobileCards({
                       </Badge>
                     </div>
                   </div>
+                </div>
+                <div className="mt-3 border-t border-slate-200 pt-2 text-xs font-bold text-[#168987]">
+                  Tocca per aprire i dettagli <span aria-hidden="true">→</span>
                 </div>
               </button>
             </div>

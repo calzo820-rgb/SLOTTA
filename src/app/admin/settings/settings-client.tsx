@@ -30,8 +30,8 @@ const settingsCards: SettingsCard[] = [
     icon: '🏪',
   },
   {
-    title: 'Orari & capacità',
-    description: 'Giorni di apertura, fasce orarie, slot e capacità di prenotazione.',
+    title: 'Impostazioni',
+    description: 'Gestisci orari, prenotazioni, pagamenti e preferenze.',
     href: '/admin/hours',
     icon: '🕒',
   },
@@ -62,7 +62,7 @@ export default function SettingsClient() {
             Impostazioni
           </h1>
 
-          <p className="text-sm text-slate-600 md:mt-1">
+          <p className="hidden text-sm text-slate-600 md:mt-1">
             Gestisci profilo attività, orari, chiusure e accessi dello staff.
           </p>
         </header>

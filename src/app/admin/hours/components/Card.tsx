@@ -5,11 +5,12 @@ type Props = {
   subtitle?: string
   children: ReactNode
   right?: ReactNode
+  className?: string
 }
 
-export function Card({ title, subtitle, children, right }: Props) {
+export function Card({ title, subtitle, children, right, className = '' }: Props) {
   return (
-    <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
+    <section className={`overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm ${className}`}>
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-[#F8FAFC] px-5 py-4">
         <div>
           <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6]">

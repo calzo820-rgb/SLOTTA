@@ -11,6 +11,7 @@ import {
   dateToYMD,
   getMonday,
   calendarBookingVisual,
+  statusChip,
 } from './utils'
 import { BookingDrawer } from '../service-bookings/components/BookingDrawer'
 export default function ServiceCalendarClient({ tenantId }: { tenantId: string }) {
@@ -20,6 +21,7 @@ export default function ServiceCalendarClient({ tenantId }: { tenantId: string }
   const [staff, setStaff] = useState<Staff[]>([])
   const [tenantName, setTenantName] = useState('')
 const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+const [mobileCalendarView, setMobileCalendarView] = useState<'day' | 'week'>('week')
 const [calendarExpanded, setCalendarExpanded] = useState(false)
   const [, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -403,6 +405,10 @@ const occupiedCells = useMemo(() => {
 }, [filteredBookings, serviceById, slotStepMinutes])
 const calendarRowHeight = calendarExpanded ? 20 : 28
 const calendarBookingHeightGap = calendarExpanded ? 4 : 6
+const todayYmd = dateToYMD(new Date())
+const mobileCalendarDays = mobileCalendarView === 'day'
+  ? weekDays.filter(day => day === todayYmd)
+  : weekDays
  return (
   <main className="min-h-[calc(100vh-72px)] overflow-x-hidden bg-[#F2F4F7] px-4 py-3 pb-24 text-[#0F1D2D] md:px-6 md:pb-6 xl:h-[calc(100vh-72px)] xl:overflow-hidden xl:pb-3">
     <div className="mx-auto grid max-w-7xl gap-3">
@@ -418,8 +424,8 @@ const calendarBookingHeightGap = calendarExpanded ? 4 : 6
     Calendario
   </h1>
 
-  <p className="text-sm text-slate-600">
-    Visualizza gli appuntamenti della settimana.
+  <p className="hidden text-sm text-slate-600 md:block">
+    Visualizza gli appuntamenti del giorno o della settimana.
   </p>
 </div>
   </div>
@@ -431,15 +437,19 @@ const calendarBookingHeightGap = calendarExpanded ? 4 : 6
         </div>
       )}
 
-      {/* INFO SETTIMANA MOBILE */}
+      {/* CONTROLLI CALENDARIO MOBILE */}
 <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm md:hidden">
   <div className="flex items-start justify-between gap-3">
     <div className="min-w-0">
       <p className="text-xs font-black uppercase tracking-wide text-slate-400">
-        Settimana
+        {mobileCalendarView === 'day' ? 'Oggi' : 'Settimana'}
       </p>
 
-      <p className="mt-1 truncate font-black text-[#0F1D2D]">{weekLabel}</p>
+      <p className="mt-1 truncate font-black text-[#0F1D2D]">
+        {mobileCalendarView === 'day'
+          ? new Date(`${todayYmd}T00:00:00`).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })
+          : weekLabel}
+      </p>
     </div>
 
     <button
@@ -458,7 +468,33 @@ const calendarBookingHeightGap = calendarExpanded ? 4 : 6
     </button>
   </div>
 
-  <div className="mt-4 flex items-center gap-2">
+  <div className="mt-4 grid grid-cols-2 rounded-2xl bg-[#F2F4F7] p-1" role="group" aria-label="Vista calendario">
+    <button
+      type="button"
+      onClick={() => setMobileCalendarView('week')}
+      aria-pressed={mobileCalendarView === 'week'}
+      className={mobileCalendarView === 'week'
+        ? 'min-h-10 rounded-xl bg-white px-3 text-sm font-black text-[#0F1D2D] shadow-sm'
+        : 'min-h-10 rounded-xl px-3 text-sm font-bold text-slate-500'}
+    >
+      Settimana
+    </button>
+    <button
+      type="button"
+      onClick={() => {
+        setWeekStart(dateToYMD(getMonday(new Date())))
+        setMobileCalendarView('day')
+      }}
+      aria-pressed={mobileCalendarView === 'day'}
+      className={mobileCalendarView === 'day'
+        ? 'min-h-10 rounded-xl bg-white px-3 text-sm font-black text-[#0F1D2D] shadow-sm'
+        : 'min-h-10 rounded-xl px-3 text-sm font-bold text-slate-500'}
+    >
+      Oggi
+    </button>
+  </div>
+
+  {mobileCalendarView === 'week' ? <div className="mt-3 flex items-center gap-2">
     <button
       type="button"
       onClick={goPrevWeek}
@@ -482,7 +518,7 @@ const calendarBookingHeightGap = calendarExpanded ? 4 : 6
     >
       →
     </button>
-  </div>
+  </div> : null}
 </div>
 
       {/* FILTRI MOBILE */}
@@ -553,20 +589,25 @@ const calendarBookingHeightGap = calendarExpanded ? 4 : 6
       {/* CALENDARIO MOBILE STILE APP - compatto */}
 <div className="md:hidden overflow-hidden rounded-[2rem] border border-slate-200 bg-[#EEF2F7] shadow-sm">
   <div className="max-h-[calc(100vh-310px)] overflow-y-auto overflow-x-hidden p-2 pb-28">
-    <div className="grid w-full grid-cols-[50px_repeat(7,minmax(0,1fr))] gap-[3px] text-xs">
+    <div className={[
+      'grid w-full gap-[3px] text-xs',
+      mobileCalendarView === 'day'
+        ? 'grid-cols-[58px_minmax(0,1fr)]'
+        : 'grid-cols-[50px_repeat(7,minmax(0,1fr))]',
+    ].join(' ')}>
       {/* Angolo Ora */}
       <div className="sticky left-0 top-0 z-30 rounded-xl bg-[#EEF2F7] px-2 py-2 text-left text-xs font-black text-slate-400">
         Ora
       </div>
 
       {/* Header giorni */}
-      {weekDays.map((d, idx) => (
+      {mobileCalendarDays.map(d => (
         <div
           key={d}
           className="sticky top-0 z-20 rounded-xl bg-[#EEF2F7] px-2 py-2 text-center"
         >
           <div className="text-[11px] font-black uppercase text-slate-500">
-            {DOW_LABELS[idx]}
+            {DOW_LABELS[(new Date(`${d}T00:00:00`).getDay() + 6) % 7]}
           </div>
 
           <div className="text-xl font-black leading-tight text-[#0F1D2D]">
@@ -584,21 +625,24 @@ const calendarBookingHeightGap = calendarExpanded ? 4 : 6
             {/* Colonna orari fissa */}
             <div
               className={[
-                'sticky left-0 z-10 flex h-10 items-start justify-end rounded-xl bg-[#EEF2F7] px-2 pt-1 font-black',
+                'sticky left-0 z-10 flex items-start justify-end rounded-xl bg-[#EEF2F7] px-2 pt-1 font-black',
+                mobileCalendarView === 'day' ? 'h-12' : 'h-10',
                 isFullHour ? 'text-slate-600' : 'text-transparent',
               ].join(' ')}
             >
               {time}
             </div>
 
-            {weekDays.map(day => {
+            {mobileCalendarDays.map(day => {
               const key = `${day}__${time}`
 
               if (occupiedCells.has(key)) {
                 return (
                   <div
                     key={key}
-                    className="h-10 rounded-xl bg-white/70"
+                    className={mobileCalendarView === 'day'
+                      ? 'h-12 rounded-xl bg-white/70'
+                      : 'h-10 rounded-xl bg-white/70'}
                   />
                 )
               }
@@ -608,7 +652,10 @@ const calendarBookingHeightGap = calendarExpanded ? 4 : 6
               return (
                 <div
                   key={key}
-                  className="relative h-10 rounded-xl bg-white/90 p-0.5"
+                  className={[
+                    'relative rounded-xl bg-white/90 p-0.5',
+                    mobileCalendarView === 'day' ? 'h-12' : 'h-10',
+                  ].join(' ')}
                 >
                   {list.length > 0 ? (
                     <div
@@ -620,6 +667,7 @@ const calendarBookingHeightGap = calendarExpanded ? 4 : 6
                       {list.map(b => {
   const svc = serviceById[b.service_id]
   const visual = calendarBookingVisual(b)
+  const status = statusChip(b.status)
   const duration = svc?.duration_minutes || 30
   const span = Math.max(
     1,
@@ -636,12 +684,21 @@ const calendarBookingHeightGap = calendarExpanded ? 4 : 6
         visual.cls,
       ].join(' ')}
       style={{
-        height: `${span * 40 - 4}px`,
+        height: `${span * (mobileCalendarView === 'day' ? 48 : 40) - 4}px`,
       }}
       title={`${b.customer_name} · ${svc?.name || 'Servizio'} · ${fmtTime(
         b.booking_time,
       )}`}
-    />
+      aria-label={`${b.customer_name}, ${svc?.name || 'Servizio'}, ${fmtTime(b.booking_time)}, stato ${status.label}. Apri i dettagli.`}
+    >
+      {mobileCalendarView === 'day' ? (
+        <span className="block truncate px-1 pt-1 text-left text-[11px] font-black leading-tight">
+          {b.customer_name}<br />{fmtTime(b.booking_time)} · {svc?.name || 'Servizio'}
+        </span>
+      ) : (
+        <span className="sr-only">{b.customer_name} · {svc?.name || 'Servizio'} · {fmtTime(b.booking_time)}</span>
+      )}
+    </button>
   )
 })}
                     </div>
@@ -906,10 +963,12 @@ const span = Math.max(
   Math.ceil((svc?.duration_minutes || 30) / slotStepMinutes),
 )
 const visual = calendarBookingVisual(b)
+const status = statusChip(b.status)
           return (
             <div
               key={b.id}
               role="button"
+              aria-label={`${b.customer_name}, ${svc?.name || 'Servizio'}, ${fmtTime(b.booking_time)}, stato ${status.label}. Apri i dettagli.`}
               tabIndex={0}
               onClick={() => openDrawer(b.id)}
               onKeyDown={e => {
@@ -926,7 +985,20 @@ style={{
   height: `${span * calendarRowHeight - calendarBookingHeightGap}px`,
 }}
             >
-             
+              <div className="flex items-start justify-between gap-1 px-2 pt-1 text-left text-[11px] font-black leading-tight">
+                <span className="min-w-0 truncate">{b.customer_name}</span>
+                <span className="shrink-0">{fmtTime(b.booking_time)}</span>
+              </div>
+              {span >= 2 ? (
+                <div className="truncate px-2 pt-0.5 text-left text-[10px] font-semibold leading-tight">
+                  {svc?.name || 'Servizio'}
+                </div>
+              ) : null}
+              {span >= 3 ? (
+                <div className="px-2 pt-1 text-left text-[9px] font-black leading-tight">
+                  Stato: {status.label}
+                </div>
+              ) : null}
             </div>
           )
         })}

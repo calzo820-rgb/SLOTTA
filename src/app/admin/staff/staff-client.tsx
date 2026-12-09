@@ -526,8 +526,8 @@ async function deleteStaffAccess(access: StaffAccess) {
     Staff & accessi
   </h1>
 
-  <p className="text-sm text-slate-600 md:mt-1">
-    Aggiungi operatori e gestisci disponibilità e accessi.
+  <p className="hidden text-sm text-slate-600 md:mt-1">
+    Gli operatori ricevono appuntamenti; gli accessi sono account per entrare nel gestionale.
   </p>
 </header>
 
@@ -538,7 +538,7 @@ async function deleteStaffAccess(access: StaffAccess) {
       ) : null}
 
       {/* AGGIUNGI OPERATORE */}
-      <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
+      <section className="order-3 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
         {/* HEADER DESKTOP */}
 <div className="hidden border-b border-[#D7EEF0] bg-gradient-to-r from-[#F3FBFB] to-[#F8FAFC] px-5 py-4 md:block">
   <div className="flex items-start justify-between gap-3">
@@ -601,7 +601,7 @@ async function deleteStaffAccess(access: StaffAccess) {
       </section>
 
 {/* ACCESSI GESTIONALI */}
-<section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
+<section className="order-2 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
 {/* HEADER DESKTOP */}
 <div className="hidden items-center justify-between border-b border-[#D7EEF0] bg-gradient-to-r from-[#F3FBFB] to-[#F8FAFC] px-5 py-4 md:flex">
   <div>
@@ -644,7 +644,7 @@ async function deleteStaffAccess(access: StaffAccess) {
 </section>
 
       {/* OPERATORI */}
-      <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
+      <section className="order-1 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
         {/* HEADER DESKTOP */}
 <div className="hidden items-center justify-between border-b border-[#D7EEF0] bg-gradient-to-r from-[#F3FBFB] to-[#F8FAFC] px-5 py-4 md:flex">
   <div>

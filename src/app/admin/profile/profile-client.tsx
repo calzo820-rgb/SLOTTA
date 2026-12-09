@@ -313,7 +313,7 @@ async function cancelAccountDeletion() {
             Profilo attività
           </h1>
 
-          <p className="text-sm text-slate-600 md:mt-1">
+          <p className="hidden text-sm text-slate-600 md:mt-1">
             Gestisci le informazioni principali della tua attività e i link da condividere.
           </p>
         </header>
@@ -335,6 +335,40 @@ async function cancelAccountDeletion() {
             Caricamento profilo…
           </div>
         ) : profile ? (
+          <>
+          <section className="rounded-3xl border border-[#BFE9E5] bg-[#F1FBF9] p-4 shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-black uppercase tracking-wide text-[#168987]">Link prenotazioni</p>
+              <p className="mt-1 break-all text-sm font-bold text-[#0F1D2D]">{publicLink || 'Link non disponibile'}</p>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-0 sm:flex">
+              <button
+                type="button"
+                onClick={() => copyText(publicLink, 'Link pubblico copiato.')}
+                disabled={!publicLink}
+                className="min-h-11 rounded-xl border border-[#8ACFC8] bg-white px-4 py-2 text-sm font-black text-[#0F1D2D] hover:border-[#1FA7A6] disabled:opacity-50"
+              >Copia link</button>
+              {profile.slug ? (
+                <Link
+                  href={`/t/${profile.slug}`}
+                  target="_blank"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#1FA7A6] px-4 py-2 text-sm font-black text-white hover:bg-[#0F766E]"
+                >Apri pagina</Link>
+              ) : (
+                <button type="button" disabled className="min-h-11 rounded-xl bg-slate-200 px-4 py-2 text-sm font-black text-slate-500">Apri pagina</button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (!sections.links) toggleSection('links')
+                  window.setTimeout(() => document.getElementById('profile-links')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0)
+                }}
+                aria-expanded={sections.links}
+                aria-controls="profile-links"
+                className="col-span-2 min-h-11 rounded-xl border border-transparent px-4 py-2 text-sm font-black text-[#0F766E] underline underline-offset-2 hover:bg-white sm:col-span-1"
+              >Vai al QR code</button>
+            </div>
+          </section>
           <div className="grid gap-5 xl:grid-cols-[1fr_380px]">
 
             <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
@@ -597,7 +631,7 @@ async function cancelAccountDeletion() {
     </span>
   </button>
 
-  <div id="profile-links" className={sections.links ? 'block' : 'hidden'}>
+  <div id="profile-links" className={sections.links ? 'scroll-mt-24 block' : 'hidden'}>
     <div className="grid gap-3 p-5">
                   <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3">
                     <div className="text-xs font-black uppercase tracking-wide text-slate-400">
@@ -814,6 +848,7 @@ async function cancelAccountDeletion() {
               </section>
             </aside>
           </div>
+          </>
         ) : null}
       </div>
     </main>

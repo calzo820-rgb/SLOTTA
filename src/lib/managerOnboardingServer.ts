@@ -115,9 +115,10 @@ export async function loadManagerSetupSnapshot(
   }
 }
 
-async function hasBookableSlotInNext14Days(
+export async function findFirstBookableDateInNext14Days(
   tenantId: string,
   snapshot: ManagerSetupSnapshot,
+  requestedServiceId?: string,
 ) {
   const db = getSupabaseAdmin()
   const now = getNowInTimeZone(snapshot.timezone || 'Europe/Rome')
@@ -232,6 +233,7 @@ async function hasBookableSlotInNext14Days(
     )
 
     for (const service of snapshot.services) {
+      if (requestedServiceId && service.id !== requestedServiceId) continue
       if (
         hasManagerBookableSlotOnDate({
           date,
@@ -247,12 +249,12 @@ async function hasBookableSlotInNext14Days(
           busySlots: dateBusySlots,
         })
       ) {
-        return true
+        return date
       }
     }
   }
 
-  return false
+  return null
 }
 
 export async function completeManagerSetup(tenantId: string) {
@@ -261,7 +263,7 @@ export async function completeManagerSetup(tenantId: string) {
     return { ok: false as const, reason: 'configuration_incomplete' as const, snapshot }
   }
 
-  if (!(await hasBookableSlotInNext14Days(tenantId, snapshot))) {
+  if (!(await findFirstBookableDateInNext14Days(tenantId, snapshot))) {
     return { ok: false as const, reason: 'no_availability' as const, snapshot }
   }
 

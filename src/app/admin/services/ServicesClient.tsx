@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { supabase } from '@/lib/supabaseClient'
+import { useSetupMobileAction } from '../setup/SetupActionContext'
 import type { ServiceRow, ToastState, ToastType } from './types'
 import {
   centsToEuro,
@@ -12,7 +13,10 @@ import {
 import { ToastMessage } from './components/ToastMessage'
 
 export default function ServicesClient({ tenantId }: { tenantId: string }) {
+  const { enabled: setupPending, setMobileAction } = useSetupMobileAction()
   const [services, setServices] = useState<ServiceRow[]>([])
+  const [createFormOpen, setCreateFormOpen] = useState(false)
+  const createFormRef = useRef<HTMLDetailsElement>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -100,6 +104,7 @@ const mappedServices: ServiceRow[] = rows.map(s => ({
 }))
 
 setServices(mappedServices)
+setCreateFormOpen(mappedServices.length === 0)
     } catch (e: unknown) {
       console.error(e)
       const message =
@@ -172,6 +177,7 @@ try {
       setNewDuration('30')
       setNewPriceEuro('25.00')
       setNewImageFile(null)
+      setCreateFormOpen(false)
 
       showToast('success', 'Servizio creato!')
     } catch (e: unknown) {
@@ -185,6 +191,33 @@ try {
       setSaving(false)
     }
   }
+
+  const toggleCreateForm = useCallback(() => {
+    if (createFormOpen) {
+      setCreateFormOpen(false)
+      return
+    }
+
+    setCreateFormOpen(true)
+    window.setTimeout(() => {
+      createFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 0)
+  }, [createFormOpen])
+
+  useEffect(() => {
+    if (!setupPending) {
+      setMobileAction(null)
+      return
+    }
+
+    setMobileAction({
+      label: createFormOpen ? 'Chiudi modulo' : '+ Nuovo servizio',
+      disabled: loading || saving,
+      onClick: toggleCreateForm,
+    })
+
+    return () => setMobileAction(null)
+  }, [setupPending, setMobileAction, loading, saving, createFormOpen, toggleCreateForm])
 
   async function toggleActive(service: ServiceRow, next: boolean) {
     setServices(prev => prev.map(s => (s.id === service.id ? { ...s, is_active: next } : s)))
@@ -323,7 +356,7 @@ async function deleteRow(id: string) {
 }
 
   return (
-  <main className="min-h-screen bg-[#F2F4F7] px-4 py-5 text-[#0F1D2D] sm:px-6">
+  <main className="min-h-screen bg-[#F2F4F7] px-4 py-5 pb-32 text-[#0F1D2D] sm:px-6">
     <div className="mx-auto grid max-w-7xl gap-5">
       {/* HEADER PAGINA */}
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -336,7 +369,7 @@ async function deleteRow(id: string) {
     Servizi
   </h1>
 
-  <p className="text-sm text-slate-600">
+  <p className="hidden text-sm text-slate-600 md:block">
     Crea e modifica i servizi che i clienti potranno prenotare online.
   </p>
 </div>
@@ -350,16 +383,20 @@ async function deleteRow(id: string) {
 
 <ToastMessage toast={toast} />
 
-      {/* NUOVO SERVIZIO */}
-      <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
+      {/* Form secondario: l'elenco dei servizi resta la vista principale. */}
+      <details
+        ref={createFormRef}
+        id="new-service-form"
+        className="group order-2 scroll-mt-24 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm"
+        open={createFormOpen}
+      >
+        <summary onClick={event => { event.preventDefault(); setCreateFormOpen(value => !value) }} className="hidden min-h-14 cursor-pointer list-none items-center justify-between gap-3 bg-[#FFC145] px-5 py-4 text-sm font-black text-[#0F1D2D] marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1FA7A6] md:flex">
+          <span>+ Nuovo servizio</span>
+          <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
+        </summary>
         <div className="border-b border-slate-100 bg-[#F8FAFC] px-5 py-4">
-          <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6]">
-            Nuovo servizio
-          </p>
-          <h2 className="mt-1 text-xl font-black text-[#0F1D2D]">
-            Aggiungi un servizio
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <h2 className="text-lg font-black text-[#0F1D2D]">Aggiungi un servizio</h2>
+          <p className="mt-1 text-sm text-slate-600">
             Inserisci nome, durata, prezzo e immagine visibile nella pagina cliente.
           </p>
         </div>
@@ -505,10 +542,10 @@ async function deleteRow(id: string) {
   </div>
 </div>
 </div>
-      </section>
+      </details>
 
       {/* SERVIZI ESISTENTI */}
-      <section className="grid gap-4">
+      <section className="order-1 grid gap-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-black text-[#0F1D2D]">Servizi esistenti</h2>
@@ -838,6 +875,24 @@ async function deleteRow(id: string) {
         </div>
       )}
     </div>
+    {!setupPending ? (
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-8px_24px_rgba(15,29,45,0.10)] backdrop-blur"
+        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+      >
+        <div className="mx-auto flex max-w-7xl justify-end px-4 pt-3 sm:px-6">
+          <button
+            type="button"
+              onClick={toggleCreateForm}
+              aria-expanded={createFormOpen}
+              aria-controls="new-service-form"
+            className="min-h-12 w-full rounded-2xl bg-[#FFC145] px-5 text-sm font-black text-[#0F1D2D] shadow-sm transition hover:brightness-95 sm:w-auto"
+          >
+            {createFormOpen ? 'Chiudi modulo' : '+ Nuovo servizio'}
+          </button>
+        </div>
+      </div>
+    ) : null}
   </main>
 )
 }
