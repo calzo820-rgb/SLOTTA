@@ -192,12 +192,17 @@ try {
     }
   }
 
-  const openCreateForm = useCallback(() => {
+  const toggleCreateForm = useCallback(() => {
+    if (createFormOpen) {
+      setCreateFormOpen(false)
+      return
+    }
+
     setCreateFormOpen(true)
     window.setTimeout(() => {
       createFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 0)
-  }, [])
+  }, [createFormOpen])
 
   useEffect(() => {
     if (!setupPending) {
@@ -206,13 +211,13 @@ try {
     }
 
     setMobileAction({
-      label: '+ Nuovo servizio',
+      label: createFormOpen ? 'Chiudi modulo' : '+ Nuovo servizio',
       disabled: loading || saving,
-      onClick: openCreateForm,
+      onClick: toggleCreateForm,
     })
 
     return () => setMobileAction(null)
-  }, [setupPending, setMobileAction, loading, saving, openCreateForm])
+  }, [setupPending, setMobileAction, loading, saving, createFormOpen, toggleCreateForm])
 
   async function toggleActive(service: ServiceRow, next: boolean) {
     setServices(prev => prev.map(s => (s.id === service.id ? { ...s, is_active: next } : s)))
@@ -381,10 +386,11 @@ async function deleteRow(id: string) {
       {/* Form secondario: l'elenco dei servizi resta la vista principale. */}
       <details
         ref={createFormRef}
+        id="new-service-form"
         className="group order-2 scroll-mt-24 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm"
         open={createFormOpen}
       >
-        <summary onClick={event => { event.preventDefault(); setCreateFormOpen(value => !value) }} className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 bg-[#FFC145] px-5 py-4 text-sm font-black text-[#0F1D2D] marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1FA7A6]">
+        <summary onClick={event => { event.preventDefault(); setCreateFormOpen(value => !value) }} className="hidden min-h-14 cursor-pointer list-none items-center justify-between gap-3 bg-[#FFC145] px-5 py-4 text-sm font-black text-[#0F1D2D] marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1FA7A6] md:flex">
           <span>+ Nuovo servizio</span>
           <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
         </summary>
@@ -877,10 +883,12 @@ async function deleteRow(id: string) {
         <div className="mx-auto flex max-w-7xl justify-end px-4 pt-3 sm:px-6">
           <button
             type="button"
-            onClick={openCreateForm}
+              onClick={toggleCreateForm}
+              aria-expanded={createFormOpen}
+              aria-controls="new-service-form"
             className="min-h-12 w-full rounded-2xl bg-[#FFC145] px-5 text-sm font-black text-[#0F1D2D] shadow-sm transition hover:brightness-95 sm:w-auto"
           >
-            + Nuovo servizio
+            {createFormOpen ? 'Chiudi modulo' : '+ Nuovo servizio'}
           </button>
         </div>
       </div>

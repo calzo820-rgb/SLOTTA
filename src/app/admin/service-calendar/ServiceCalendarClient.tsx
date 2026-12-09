@@ -424,7 +424,7 @@ const mobileCalendarDays = mobileCalendarView === 'day'
     Calendario
   </h1>
 
-  <p className="text-sm text-slate-600">
+  <p className="hidden text-sm text-slate-600 md:block">
     Visualizza gli appuntamenti del giorno o della settimana.
   </p>
 </div>
