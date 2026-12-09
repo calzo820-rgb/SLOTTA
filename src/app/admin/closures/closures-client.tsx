@@ -220,7 +220,7 @@ const visibleClosures = closures
     Ferie / chiusure
   </h1>
 
-  <p className="text-sm text-slate-600 md:mt-1">
+  <p className="hidden text-sm text-slate-600 md:mt-1">
     Gestisci chiusure dell’attività e assenze dei singoli operatori.
   </p>
 </div>
