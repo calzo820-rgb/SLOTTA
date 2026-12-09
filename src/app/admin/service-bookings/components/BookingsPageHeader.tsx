@@ -26,7 +26,7 @@ export function BookingsPageHeader({
           Prenotazioni
         </h1>
 
-        <p className="text-sm text-slate-600">
+        <p className="hidden text-sm text-slate-600 md:block">
           Gestisci conferme, pagamenti e cancellazioni degli appuntamenti.
         </p>
       </div>
