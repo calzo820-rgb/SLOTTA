@@ -21,7 +21,7 @@ export default function ServiceCalendarClient({ tenantId }: { tenantId: string }
   const [staff, setStaff] = useState<Staff[]>([])
   const [tenantName, setTenantName] = useState('')
 const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
-const [mobileCalendarView, setMobileCalendarView] = useState<'day' | 'week'>('day')
+const [mobileCalendarView, setMobileCalendarView] = useState<'day' | 'week'>('week')
 const [calendarExpanded, setCalendarExpanded] = useState(false)
   const [, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -471,6 +471,16 @@ const mobileCalendarDays = mobileCalendarView === 'day'
   <div className="mt-4 grid grid-cols-2 rounded-2xl bg-[#F2F4F7] p-1" role="group" aria-label="Vista calendario">
     <button
       type="button"
+      onClick={() => setMobileCalendarView('week')}
+      aria-pressed={mobileCalendarView === 'week'}
+      className={mobileCalendarView === 'week'
+        ? 'min-h-10 rounded-xl bg-white px-3 text-sm font-black text-[#0F1D2D] shadow-sm'
+        : 'min-h-10 rounded-xl px-3 text-sm font-bold text-slate-500'}
+    >
+      Settimana
+    </button>
+    <button
+      type="button"
       onClick={() => {
         setWeekStart(dateToYMD(getMonday(new Date())))
         setMobileCalendarView('day')
@@ -481,16 +491,6 @@ const mobileCalendarDays = mobileCalendarView === 'day'
         : 'min-h-10 rounded-xl px-3 text-sm font-bold text-slate-500'}
     >
       Oggi
-    </button>
-    <button
-      type="button"
-      onClick={() => setMobileCalendarView('week')}
-      aria-pressed={mobileCalendarView === 'week'}
-      className={mobileCalendarView === 'week'
-        ? 'min-h-10 rounded-xl bg-white px-3 text-sm font-black text-[#0F1D2D] shadow-sm'
-        : 'min-h-10 rounded-xl px-3 text-sm font-bold text-slate-500'}
-    >
-      Settimana
     </button>
   </div>
 
