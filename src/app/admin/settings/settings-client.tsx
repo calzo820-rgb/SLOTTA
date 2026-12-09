@@ -30,8 +30,8 @@ const settingsCards: SettingsCard[] = [
     icon: '🏪',
   },
   {
-    title: 'Orari & capacità',
-    description: 'Giorni di apertura, fasce orarie, slot e capacità di prenotazione.',
+    title: 'Impostazioni',
+    description: 'Gestisci orari, prenotazioni, pagamenti e preferenze.',
     href: '/admin/hours',
     icon: '🕒',
   },
