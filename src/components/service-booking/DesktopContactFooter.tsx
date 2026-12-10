@@ -23,7 +23,7 @@ export function DesktopContactFooter({ tenant, mapsUrl }: Props) {
 
   return (
     <footer className="fixed bottom-0 left-0 right-0 z-30 hidden border-t border-slate-200 bg-white/95 px-6 py-2 shadow-[0_-8px_24px_rgba(15,29,45,0.06)] backdrop-blur-xl md:block">
-      <div className="mx-auto grid max-w-screen-2xl grid-cols-3 gap-3">
+      <div className="mx-auto grid max-w-[93rem] grid-cols-3 gap-3">
         {/* CONTATTI */}
         <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3 py-2">
           <div className="text-[10px] font-black uppercase tracking-wide text-[#1FA7A6]">
