@@ -390,7 +390,7 @@ async function deleteRow(id: string) {
         className="group order-2 scroll-mt-24 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm"
         open={createFormOpen}
       >
-        <summary onClick={event => { event.preventDefault(); setCreateFormOpen(value => !value) }} className="hidden min-h-14 cursor-pointer list-none items-center justify-between gap-3 bg-[#FFC145] px-5 py-4 text-sm font-black text-[#0F1D2D] marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1FA7A6] md:flex">
+        <summary className="hidden">
           <span>+ Nuovo servizio</span>
           <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
         </summary>
