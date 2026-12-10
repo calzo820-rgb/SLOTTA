@@ -920,7 +920,7 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
 />
         {/* RIGHT - BOOKING PANEL */}
         {(currentStep > 1 || isDesktop) && (
-          <aside className="md:sticky md:top-24 md:col-span-1">
+          <aside className="md:sticky md:top-24 md:col-span-1 lg:max-h-[calc(100dvh-13rem)] lg:overscroll-contain lg:overflow-y-auto">
             <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl">
               <div className="grid gap-5 p-5">
                 {!selectedService && (
