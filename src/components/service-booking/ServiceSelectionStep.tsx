@@ -19,7 +19,7 @@ export function ServiceSelectionStep({
   if (currentStep !== 1 && !isDesktop) return null
 
   return (
-    <section className="grid gap-4 md:col-span-2">
+    <section className="grid gap-4 md:col-span-2 lg:max-h-[calc(100dvh-13rem)] lg:overscroll-contain lg:overflow-y-auto lg:pr-2">
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6]">
