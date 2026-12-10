@@ -880,7 +880,7 @@ async function deleteRow(id: string) {
         className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-8px_24px_rgba(15,29,45,0.10)] backdrop-blur"
         style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
       >
-        <div className="mx-auto flex max-w-screen-2xl justify-end px-4 pt-3 sm:px-6">
+        <div className="mx-auto flex max-w-[99rem] justify-end px-4 pt-3 sm:px-6">
           <button
             type="button"
               onClick={toggleCreateForm}
