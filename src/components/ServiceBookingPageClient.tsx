@@ -942,7 +942,7 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
         {(currentStep > 1 || isDesktop) && (
           <aside className="md:col-span-1 lg:mt-[4.25rem] lg:sticky lg:top-24">
             <div className="relative rounded-[2rem] border border-slate-200 bg-white shadow-xl">
-              <div className="grid gap-3 p-4 lg:gap-1.5 lg:p-3">
+              <div className="grid gap-3 p-4 lg:gap-1 lg:p-2.5">
                 {!selectedService && (
                   <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-800">
                     Seleziona un servizio dalla lista.
@@ -963,7 +963,7 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                           </h3>
                         </div>
 
-                        <div className="grid gap-2">
+                        <div className="grid gap-1 lg:gap-1">
                           <label htmlFor="booking-date" className="text-sm font-bold text-[#0F1D2D]">
                             Giorno
                           </label>
@@ -981,7 +981,7 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                                 // Some browsers open the native picker automatically or do not expose showPicker.
                               }
                             }}
-                            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
+                            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-1.5"
                           />
                           <p className="text-xs text-slate-500 lg:hidden">
                             Seleziona il giorno in cui vuoi venire.
@@ -1349,7 +1349,7 @@ className={`grid gap-3 text-sm ${
         onChange={e => setNote(e.target.value)}
         placeholder="Richieste particolari o informazioni utili…"
         className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 lg:py-1.5"
-        rows={2}
+        rows={isDesktop ? 1 : 3}
       />
       <div className="text-xs text-slate-500">
         Non inserire informazioni sanitarie o dati particolari non necessari alla prenotazione.
