@@ -955,7 +955,7 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                     {(currentStep === 2 || isDesktop) && (
                       <section className="grid gap-2.5 lg:gap-2">
                         <div>
-                          <p className="hidden text-sm font-black uppercase tracking-wide text-[#1FA7A6] lg:block">
+                          <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6] lg:hidden">
                             Step 2
                           </p>
                           <h3 className="text-lg font-black text-[#0F1D2D]">
@@ -978,7 +978,7 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                               className="w-full bg-transparent text-base outline-none md:text-sm"
                             />
                           </div>
-                          <p className="hidden text-xs text-slate-500 lg:block">
+                          <p className="text-xs text-slate-500 lg:hidden">
                             Seleziona il giorno in cui vuoi venire.
                           </p>
                         </div>
@@ -1239,7 +1239,7 @@ className={`grid gap-3 text-sm ${
                         <div className="h-px bg-slate-100" />
 
                         <div>
-                          <p className="hidden text-sm font-black uppercase tracking-wide text-[#1FA7A6] lg:block">
+                          <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6] lg:hidden">
                             Step {staffSelectionMode === 'client_choice' && !isDesktop ? 4 : 3}
                           </p>
                           <h3 className="text-lg font-black text-[#0F1D2D]">
@@ -1261,7 +1261,7 @@ className={`grid gap-3 text-sm ${
       value={name}
       onChange={e => setName(e.target.value)}
       placeholder="Nome e cognome"
-      className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm"
+      className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
       style={{ borderColor: nameError ? '#dc2626' : undefined }}
     />
 
@@ -1296,7 +1296,7 @@ className={`grid gap-3 text-sm ${
         {phoneError}
       </div>
     ) : (
-      <div id="booking-phone-help" className="text-xs text-slate-500">
+      <div id="booking-phone-help" className="text-xs text-slate-500 lg:hidden">
         Usato solo in caso di necessità, ad esempio per variazioni di orario.
       </div>
     )}
@@ -1317,7 +1317,7 @@ className={`grid gap-3 text-sm ${
   value={email}
   onChange={e => setEmail(e.target.value)}
   placeholder="nome@email.it"
-  className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm"
+  className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
   style={{ borderColor: emailError ? '#dc2626' : undefined }}
 />
 
@@ -1326,30 +1326,42 @@ className={`grid gap-3 text-sm ${
         {emailError}
       </div>
     ) : (
-      <div id="booking-email-help" className="text-xs text-slate-500">
+      <div id="booking-email-help" className="text-xs text-slate-500 lg:hidden">
         Riceverai qui conferma, aggiornamenti e promemoria della prenotazione.
       </div>
     )}
   </div>
 
-    <div className="grid gap-1 lg:col-span-2">
-    <label htmlFor="booking-note" className="text-sm font-bold text-[#0F1D2D]">
-      Note <span className="font-medium text-slate-400">(opzionale)</span>
-    </label>
-
-    <textarea
-      id="booking-note"
-      value={note}
-      onChange={e => setNote(e.target.value)}
-      placeholder="Richieste particolari o informazioni utili…"
-      className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm"
-      rows={isDesktop ? 1 : 3}
-    />
-
-    <div className="hidden text-xs text-slate-500 lg:block">
-      Non inserire informazioni sanitarie o dati particolari non necessari alla prenotazione.
-    </div>
-  </div>
+    {isDesktop ? (
+      <details className="rounded-xl border border-slate-200 px-3 py-2 lg:col-span-2">
+        <summary className="cursor-pointer text-sm font-bold text-[#0F1D2D]">Aggiungi una nota (opzionale)</summary>
+        <textarea
+          id="booking-note"
+          value={note}
+          onChange={e => setNote(e.target.value)}
+          placeholder="Richieste particolari o informazioni utili…"
+          className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10"
+          rows={2}
+        />
+      </details>
+    ) : (
+      <div className="grid gap-1 lg:col-span-2">
+        <label htmlFor="booking-note" className="text-sm font-bold text-[#0F1D2D]">
+          Note <span className="font-medium text-slate-400">(opzionale)</span>
+        </label>
+        <textarea
+          id="booking-note"
+          value={note}
+          onChange={e => setNote(e.target.value)}
+          placeholder="Richieste particolari o informazioni utili…"
+          className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm"
+          rows={3}
+        />
+        <div className="text-xs text-slate-500">
+          Non inserire informazioni sanitarie o dati particolari non necessari alla prenotazione.
+        </div>
+      </div>
+    )}
 
 
 </div>
@@ -1402,7 +1414,7 @@ className={`grid gap-3 text-sm ${
                                       </span>
                                     </div>
 
-                                    <div className="mt-1 hidden text-xs leading-5 text-slate-500 lg:block">
+                                    <div className="mt-1 text-xs leading-5 text-slate-500 lg:hidden">
                                       Confermi la richiesta e completi il pagamento online.
                                     </div>
                                   </div>
@@ -1439,7 +1451,7 @@ className={`grid gap-3 text-sm ${
                                       Paga in salone
                                     </div>
 
-                                    <div className="mt-1 hidden text-xs leading-5 text-slate-500 lg:block">
+                                    <div className="mt-1 text-xs leading-5 text-slate-500 lg:hidden">
                                       Invierai la richiesta e pagherai direttamente in sede.
                                     </div>
                                   </div>
