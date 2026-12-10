@@ -967,17 +967,22 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                           <label htmlFor="booking-date" className="text-sm font-bold text-[#0F1D2D]">
                             Giorno
                           </label>
-                          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 transition focus-within:border-[#1FA7A6] focus-within:ring-2 focus-within:ring-[#1FA7A6]/10 lg:px-3 lg:py-2">
-                            <input
-                              id="booking-date"
-                              type="date"
-                              value={date}
-                              min={today}
-                              onInput={e => handleBookingDateChange(e.currentTarget.value)}
-                              onChange={e => handleBookingDateChange(e.currentTarget.value)}
-                              className="w-full bg-transparent text-base outline-none md:text-sm"
-                            />
-                          </div>
+                          <input
+                            id="booking-date"
+                            type="date"
+                            value={date}
+                            min={today}
+                            onInput={e => handleBookingDateChange(e.currentTarget.value)}
+                            onChange={e => handleBookingDateChange(e.currentTarget.value)}
+                            onClick={e => {
+                              try {
+                                e.currentTarget.showPicker?.()
+                              } catch {
+                                // Some browsers open the native picker automatically or do not expose showPicker.
+                              }
+                            }}
+                            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
+                          />
                           <p className="text-xs text-slate-500 lg:hidden">
                             Seleziona il giorno in cui vuoi venire.
                           </p>
@@ -1035,10 +1040,12 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                         )}
 
                         {isDesktop ? (
-                          <div ref={timePickerRef} className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-                            <span className="text-sm font-bold text-[#0F1D2D]">Orario</span>
+                          <div ref={timePickerRef} className="relative grid gap-1">
+                            <span id="booking-time-label" className="text-sm font-bold text-[#0F1D2D]">Orario</span>
                             <button
+                              id="booking-time"
                               type="button"
+                              aria-labelledby="booking-time-label"
                               aria-haspopup="dialog"
                               aria-expanded={timePickerOpen}
                               aria-controls="booking-time-options"
@@ -1050,10 +1057,10 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                               <span aria-hidden="true" className="text-slate-400">⌄</span>
                             </button>
                             {errorSlots ? (
-                              <div role="alert" className="col-span-2 rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs font-medium text-red-700">{errorSlots}</div>
+                              <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs font-medium text-red-700">{errorSlots}</div>
                             ) : null}
                             {!loadingSlots && slots.length === 0 && !errorSlots ? (
-                              <div className={`col-span-2 rounded-xl border p-2.5 text-xs ${isClosedDay ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+                              <div className={`rounded-xl border p-2.5 text-xs ${isClosedDay ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
                                 <span className="font-bold">{isClosedDay ? 'Giorno di chiusura' : 'Nessun orario disponibile'}</span>{' '}
                                 {isClosedDay ? 'Scegli un’altra data.' : 'Prova a scegliere un altro giorno.'}
                               </div>
