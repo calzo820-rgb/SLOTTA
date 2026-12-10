@@ -41,7 +41,7 @@ export function ServiceSelectionStep({
         </div>
       )}
 
-      <div className="grid gap-3">
+      <div className="grid gap-3 lg:max-h-[calc(100dvh-16rem)] lg:overscroll-contain lg:overflow-y-auto lg:pr-2">
         {services.map(svc => {
           const selected = svc.id === selectedServiceId
 
