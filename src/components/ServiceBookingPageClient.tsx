@@ -1332,36 +1332,22 @@ className={`grid gap-3 text-sm ${
     )}
   </div>
 
-    {isDesktop ? (
-      <details className="rounded-xl border border-slate-200 px-3 py-2 lg:col-span-2">
-        <summary className="cursor-pointer text-sm font-bold text-[#0F1D2D]">Aggiungi una nota (opzionale)</summary>
-        <textarea
-          id="booking-note"
-          value={note}
-          onChange={e => setNote(e.target.value)}
-          placeholder="Richieste particolari o informazioni utili…"
-          className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10"
-          rows={2}
-        />
-      </details>
-    ) : (
-      <div className="grid gap-1 lg:col-span-2">
-        <label htmlFor="booking-note" className="text-sm font-bold text-[#0F1D2D]">
-          Note <span className="font-medium text-slate-400">(opzionale)</span>
-        </label>
-        <textarea
-          id="booking-note"
-          value={note}
-          onChange={e => setNote(e.target.value)}
-          placeholder="Richieste particolari o informazioni utili…"
-          className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm"
-          rows={3}
-        />
-        <div className="text-xs text-slate-500">
-          Non inserire informazioni sanitarie o dati particolari non necessari alla prenotazione.
-        </div>
+    <div className="grid gap-1 lg:col-span-2">
+      <label htmlFor="booking-note" className="text-sm font-bold text-[#0F1D2D]">
+        Note <span className="font-medium text-slate-400">(facoltative)</span>
+      </label>
+      <textarea
+        id="booking-note"
+        value={note}
+        onChange={e => setNote(e.target.value)}
+        placeholder="Richieste particolari o informazioni utili…"
+        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 lg:py-1.5"
+        rows={2}
+      />
+      <div className="text-xs text-slate-500">
+        Non inserire informazioni sanitarie o dati particolari non necessari alla prenotazione.
       </div>
-    )}
+    </div>
 
 
 </div>
