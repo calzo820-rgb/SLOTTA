@@ -940,9 +940,9 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
 />
         {/* RIGHT - BOOKING PANEL */}
         {(currentStep > 1 || isDesktop) && (
-          <aside className="md:col-span-1 lg:sticky lg:top-24">
+          <aside className="md:col-span-1 lg:mt-[4.25rem] lg:sticky lg:top-24">
             <div className="relative rounded-[2rem] border border-slate-200 bg-white shadow-xl">
-              <div className="grid gap-3 p-4 lg:gap-2.5 lg:p-4">
+              <div className="grid gap-3 p-4 lg:gap-1.5 lg:p-3">
                 {!selectedService && (
                   <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-800">
                     Seleziona un servizio dalla lista.
@@ -953,9 +953,9 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                   <>
                     {/* STEP 2 */}
                     {(currentStep === 2 || isDesktop) && (
-                      <section className="grid gap-2.5 lg:gap-2">
+                      <section className="grid gap-2.5 lg:gap-1">
                         <div>
-                          <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6] lg:hidden">
+                          <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6]">
                             Step 2
                           </p>
                           <h3 className="text-lg font-black text-[#0F1D2D]">
@@ -967,7 +967,7 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                           <label htmlFor="booking-date" className="text-sm font-bold text-[#0F1D2D]">
                             Giorno
                           </label>
-                          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 transition focus-within:border-[#1FA7A6] focus-within:ring-2 focus-within:ring-[#1FA7A6]/10">
+                          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 transition focus-within:border-[#1FA7A6] focus-within:ring-2 focus-within:ring-[#1FA7A6]/10 lg:px-3 lg:py-2">
                             <input
                               id="booking-date"
                               type="date"
@@ -1211,7 +1211,7 @@ className={`grid gap-3 text-sm ${
                     )}
 
                     {staffSelectionMode === 'client_choice' && !isDesktop && currentStep === 3 && (
-                      <section className="grid gap-2.5 lg:gap-2">
+                      <section className="grid gap-2.5 lg:gap-1.5">
                         <div>
                           <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6]">Step 3</p>
                           <h3 className="text-lg font-black text-[#0F1D2D]">Scegli l’operatore</h3>
@@ -1239,7 +1239,7 @@ className={`grid gap-3 text-sm ${
                         <div className="h-px bg-slate-100" />
 
                         <div>
-                          <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6] lg:hidden">
+                          <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6]">
                             Step {staffSelectionMode === 'client_choice' && !isDesktop ? 4 : 3}
                           </p>
                           <h3 className="text-lg font-black text-[#0F1D2D]">
