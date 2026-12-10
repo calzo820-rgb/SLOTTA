@@ -906,7 +906,7 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
     <CancelPaymentAlert visible={isCancelReturn} />
 
       {/* LAYOUT */}
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 pt-4 md:grid-cols-3 md:px-6 md:pt-6">
+      <div className="mx-auto grid max-w-screen-2xl grid-cols-1 items-start gap-5 px-4 pt-4 md:grid-cols-3 md:px-6 md:pt-6">
         {/* LEFT - SERVIZI */}
         <ServiceSelectionStep
   currentStep={currentStep}
