@@ -411,7 +411,7 @@ const mobileCalendarDays = mobileCalendarView === 'day'
   : weekDays
  return (
   <main className="min-h-[calc(100vh-72px)] overflow-x-hidden bg-[#F2F4F7] px-4 py-3 pb-24 text-[#0F1D2D] md:px-6 md:pb-6 xl:h-[calc(100vh-72px)] xl:overflow-hidden xl:pb-3">
-    <div className="mx-auto grid max-w-7xl gap-3">
+    <div className="mx-auto grid max-w-screen-2xl gap-3">
       {/* HEADER PAGINA */}
      <header className="grid gap-3">
   <div className="flex items-start justify-between gap-3">
