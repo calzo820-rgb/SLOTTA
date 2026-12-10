@@ -1248,7 +1248,7 @@ className={`grid gap-3 text-sm ${
                         </div>
 
                       <div className="grid gap-2 text-sm lg:grid-cols-2 lg:gap-x-3 lg:gap-y-1.5">
-  <div className="grid gap-1">
+  <div className="grid min-w-0 gap-1">
     <label htmlFor="booking-name" className="text-sm font-bold text-[#0F1D2D]">
       Nome *
     </label>
@@ -1261,7 +1261,7 @@ className={`grid gap-3 text-sm ${
       value={name}
       onChange={e => setName(e.target.value)}
       placeholder="Nome e cognome"
-      className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
+      className="w-full min-w-0 rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
       style={{ borderColor: nameError ? '#dc2626' : undefined }}
     />
 
@@ -1272,7 +1272,7 @@ className={`grid gap-3 text-sm ${
     ) : null}
   </div>
 
-  <div className="grid gap-1">
+  <div className="grid min-w-0 gap-1">
     <label htmlFor="booking-phone" className="text-sm font-bold text-[#0F1D2D]">
       Telefono *
     </label>
@@ -1287,7 +1287,7 @@ className={`grid gap-3 text-sm ${
       onChange={e => setPhone(e.target.value)}
       placeholder="333 1234567"
       inputMode="tel"
-      className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm"
+      className="w-full min-w-0 rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
       style={{ borderColor: phoneError ? '#dc2626' : undefined }}
     />
 
@@ -1302,7 +1302,7 @@ className={`grid gap-3 text-sm ${
     )}
   </div>
 
-  <div className="grid gap-1 lg:col-span-2">
+  <div className="grid min-w-0 gap-1 lg:col-span-2">
     <label htmlFor="booking-email" className="text-sm font-bold text-[#0F1D2D]">
       Email *
     </label>
@@ -1317,7 +1317,7 @@ className={`grid gap-3 text-sm ${
   value={email}
   onChange={e => setEmail(e.target.value)}
   placeholder="nome@email.it"
-  className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
+  className="w-full min-w-0 rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
   style={{ borderColor: emailError ? '#dc2626' : undefined }}
 />
 
