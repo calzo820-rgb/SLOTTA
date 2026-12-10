@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { isValidBookingDate } from '@/lib/bookingRequest'
 import {
@@ -78,7 +78,8 @@ export default function ServiceBookingPageClient({ tenant, services }: Props) {
   const [staff, setStaff] = useState<StaffMember[]>([])
   const [selectedStaffId, setSelectedStaffId] = useState<'any' | string>('any')
   const [staffAvailability, setStaffAvailability] = useState<Record<string, boolean>>({})
-  const [showStaffPicker, setShowStaffPicker] = useState(false)
+  const [timePickerOpen, setTimePickerOpen] = useState(false)
+  const timePickerRef = useRef<HTMLDivElement>(null)
 const [isCancelReturn, setIsCancelReturn] = useState(false)
   const today = useMemo(() => safeIsoTodayLocal(), [])
   const [date, setDate] = useState<string>(today)
@@ -168,6 +169,26 @@ const [onlinePaymentTemporarilyUnavailable, setOnlinePaymentTemporarilyUnavailab
 
     return () => window.removeEventListener('resize', handleResize)
   }, [])
+
+  useEffect(() => {
+    if (!timePickerOpen) return
+
+    function handlePointerDown(event: PointerEvent) {
+      if (!timePickerRef.current?.contains(event.target as Node)) {
+        setTimePickerOpen(false)
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setTimePickerOpen(false)
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [timePickerOpen])
 useEffect(() => {
   let alreadyRunning = false
 
@@ -380,7 +401,6 @@ if (!cancelled) {
 
           if (smode === 'auto_only') {
             setSelectedStaffId('any')
-            setShowStaffPicker(false)
           }
         }
 
@@ -906,7 +926,7 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
     <CancelPaymentAlert visible={isCancelReturn} />
 
       {/* LAYOUT */}
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 px-4 pt-4 md:grid-cols-3 md:px-6 md:pt-6">
+      <div className="mx-auto grid max-w-screen-2xl grid-cols-1 items-start gap-5 px-4 pt-4 md:grid-cols-3 md:px-6 md:pt-6">
         {/* LEFT - SERVIZI */}
         <ServiceSelectionStep
   currentStep={currentStep}
@@ -920,9 +940,9 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
 />
         {/* RIGHT - BOOKING PANEL */}
         {(currentStep > 1 || isDesktop) && (
-          <aside className="md:sticky md:top-24 md:col-span-1">
-            <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl">
-              <div className="grid gap-5 p-5">
+          <aside className="md:col-span-1 lg:mt-[4.25rem] lg:sticky lg:top-24">
+            <div className="relative rounded-[2rem] border border-slate-200 bg-white shadow-xl">
+              <div className="grid gap-3 p-4 lg:gap-1 lg:p-2.5">
                 {!selectedService && (
                   <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-800">
                     Seleziona un servizio dalla lista.
@@ -933,7 +953,7 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                   <>
                     {/* STEP 2 */}
                     {(currentStep === 2 || isDesktop) && (
-                      <section className="grid gap-4">
+                      <section className="grid gap-2.5 lg:gap-1">
                         <div>
                           <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6]">
                             Step 2
@@ -943,26 +963,31 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                           </h3>
                         </div>
 
-                        <div className="grid gap-2">
+                        <div className="grid gap-1 lg:gap-1">
                           <label htmlFor="booking-date" className="text-sm font-bold text-[#0F1D2D]">
                             Giorno
                           </label>
-                          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 transition focus-within:border-[#1FA7A6] focus-within:ring-2 focus-within:ring-[#1FA7A6]/10">
-                            <input
-                              id="booking-date"
-                              type="date"
-                              value={date}
-                              min={today}
-                              onInput={e => handleBookingDateChange(e.currentTarget.value)}
-                              onChange={e => handleBookingDateChange(e.currentTarget.value)}
-                              className="w-full bg-transparent text-base outline-none md:text-sm"
-                            />
-                          </div>
-                          <p className="text-xs text-slate-500">
+                          <input
+                            id="booking-date"
+                            type="date"
+                            value={date}
+                            min={today}
+                            onInput={e => handleBookingDateChange(e.currentTarget.value)}
+                            onChange={e => handleBookingDateChange(e.currentTarget.value)}
+                            onClick={e => {
+                              try {
+                                e.currentTarget.showPicker?.()
+                              } catch {
+                                // Some browsers open the native picker automatically or do not expose showPicker.
+                              }
+                            }}
+                            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-1.5"
+                          />
+                          <p className="text-xs text-slate-500 lg:hidden">
                             Seleziona il giorno in cui vuoi venire.
                           </p>
                         </div>
-                        {!initialDateResolved ? (
+                        {!initialDateResolved && !noNearAvailability ? (
                           <p role="status" className="text-xs font-medium text-slate-500">
                             Cerco il primo giorno con disponibilità…
                           </p>
@@ -973,73 +998,21 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                         ) : null}
 
                         {staff.length > 1 && staffSelectionMode === 'client_choice' && isDesktop && (
-                          <div className="grid gap-2">
-                            <p className="text-sm font-bold text-[#0F1D2D]">
-                              Operatore
-                            </p>
-
-                            {!showStaffPicker ? (
-                              <div className="grid gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4">
-                                <p className="text-sm font-black text-[#0F1D2D]">
-                                  Assegnazione automatica
-                                </p>
-                                <p className="text-xs leading-5 text-slate-600">
-                                  Ti assegniamo automaticamente l’operatore disponibile più adatto all’orario scelto.
-                                </p>
-                                <button
-                                  type="button"
-                                  onClick={() => setShowStaffPicker(true)}
-                                  className="text-left text-sm font-bold underline underline-offset-4"
-                                  style={{ color: mainColor }}
-                                >
-                                  Preferisco scegliere io
-                                </button>
-                              </div>
-                            ) : (
-                              <div className="grid gap-2">
-                                <div className="grid gap-2 rounded-2xl border border-slate-200 bg-white p-4">
-                                  <label htmlFor="booking-staff" className="text-sm font-black text-[#0F1D2D]">
-                                    Scegli il tuo operatore
-                                  </label>
-
-                                  <select
-                                    id="booking-staff"
-                                    value={selectedStaffId}
-                                    onChange={e => {
-                                      // Cast the selected value to the same union type as selectedStaffId
-                                      setSelectedStaffId(e.target.value as 'any' | string)
-                                      setSelectedTime('')
-                                      setErrorSlots(null)
-                                    }}
-                                    className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm"
-                                  >
-                                    <option value="any">Assegnazione automatica</option>
-                                    {staff.map(s => (
-                                      <option key={s.id} value={s.id}>
-                                        {s.name}
-                                      </option>
-                                    ))}
-                                  </select>
-
-                                  <p className="text-xs leading-5 text-slate-500">
-                                    Se scegli un operatore specifico, vedrai solo gli orari disponibili per lui o lei.
-                                  </p>
-                                </div>
-
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setShowStaffPicker(false)
-                                    setSelectedStaffId('any')
-                                    setSelectedTime('')
-                                    setErrorSlots(null)
-                                  }}
-                                  className="text-left text-xs font-bold text-slate-500 underline underline-offset-4"
-                                >
-                                  Torna ad assegnazione automatica
-                                </button>
-                              </div>
-                            )}
+                          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                            <label htmlFor="booking-staff" className="text-sm font-bold text-[#0F1D2D]">Operatore</label>
+                            <select
+                              id="booking-staff"
+                              value={selectedStaffId}
+                              onChange={e => {
+                                setSelectedStaffId(e.target.value as 'any' | string)
+                                setSelectedTime('')
+                                setErrorSlots(null)
+                              }}
+                              className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10"
+                            >
+                              <option value="any">Assegnazione automatica</option>
+                              {staff.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
+                            </select>
                           </div>
                         )}
 
@@ -1066,6 +1039,61 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                           </section>
                         )}
 
+                        {isDesktop ? (
+                          <div ref={timePickerRef} className="relative grid gap-1">
+                            <span id="booking-time-label" className="text-sm font-bold text-[#0F1D2D]">Orario</span>
+                            <button
+                              id="booking-time"
+                              type="button"
+                              aria-labelledby="booking-time-label"
+                              aria-haspopup="dialog"
+                              aria-expanded={timePickerOpen}
+                              aria-controls="booking-time-options"
+                              disabled={loadingSlots || slots.length === 0}
+                              onClick={() => setTimePickerOpen(open => !open)}
+                              className="flex min-h-10 min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-[#0F1D2D] outline-none transition hover:border-[#1FA7A6] focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                            >
+                              <span>{selectedTime || (loadingSlots ? 'Caricamento…' : 'Seleziona un orario')}</span>
+                              <span aria-hidden="true" className="text-slate-400">⌄</span>
+                            </button>
+                            {errorSlots ? (
+                              <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs font-medium text-red-700">{errorSlots}</div>
+                            ) : null}
+                            {!loadingSlots && slots.length === 0 && !errorSlots ? (
+                              <div className={`rounded-xl border px-2 py-1.5 text-[11px] leading-4 ${isClosedDay ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+                                <span className="font-bold">{isClosedDay ? 'Giorno di chiusura.' : 'Nessun orario disponibile.'}</span>{' '}
+                                {isClosedDay ? 'Scegli un’altra data.' : 'Prova un’altra data.'}
+                              </div>
+                            ) : null}
+                            {timePickerOpen ? (
+                              <div id="booking-time-options" role="dialog" aria-label="Seleziona un orario" className="absolute right-0 top-full z-40 mt-2 w-full rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+                                <p className="mb-2 text-xs text-slate-500">Gli orari in grigio non sono prenotabili.</p>
+                                <div className="grid max-h-[min(15rem,40dvh)] grid-cols-3 gap-2 overflow-y-auto overscroll-contain pr-1 sm:grid-cols-4">
+                                  {slots.map(slot => {
+                                    const disabled = slot.disabled || slotsRefreshing
+                                    const selected = slot.time === selectedTime && !slotsRefreshing
+                                    return (
+                                      <button
+                                        key={slot.time}
+                                        type="button"
+                                        disabled={disabled}
+                                        aria-pressed={selected}
+                                        aria-label={`Ore ${slot.time}${slot.disabled ? `, ${getSlotReasonLabel(slot.reason)}` : ''}`}
+                                        title={slot.disabled ? getSlotReasonLabel(slot.reason) : ''}
+                                        onClick={() => {
+                                          if (disabled) return
+                                          setSelectedTime(slot.time)
+                                          setTimePickerOpen(false)
+                                        }}
+                                        className={`flex min-h-10 items-center justify-center rounded-xl border px-2 py-1.5 text-sm font-black transition ${disabled ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-300' : selected ? 'border-[#1FA7A6] bg-[#1FA7A6] text-white' : 'border-slate-200 bg-white text-[#0F1D2D] hover:border-[#1FA7A6] hover:text-[#1FA7A6]'}`}
+                                      >{slot.time}</button>
+                                    )
+                                  })}
+                                </div>
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : (
                         <div
 className={`grid gap-3 text-sm ${
   slotsRefreshing ? 'opacity-70' : 'opacity-100'
@@ -1185,11 +1213,12 @@ className={`grid gap-3 text-sm ${
                             </div>
                           )}
                         </div>
+                        )}
                       </section>
                     )}
 
                     {staffSelectionMode === 'client_choice' && !isDesktop && currentStep === 3 && (
-                      <section className="grid gap-4">
+                      <section className="grid gap-2.5 lg:gap-1.5">
                         <div>
                           <p className="text-sm font-black uppercase tracking-wide text-[#1FA7A6]">Step 3</p>
                           <h3 className="text-lg font-black text-[#0F1D2D]">Scegli l’operatore</h3>
@@ -1225,8 +1254,8 @@ className={`grid gap-3 text-sm ${
                           </h3>
                         </div>
 
-                      <div className="grid gap-3 text-sm">
-  <div className="grid gap-1">
+                      <div className="grid gap-2 text-sm lg:grid-cols-2 lg:gap-x-3 lg:gap-y-1.5">
+  <div className="grid min-w-0 gap-1">
     <label htmlFor="booking-name" className="text-sm font-bold text-[#0F1D2D]">
       Nome *
     </label>
@@ -1239,7 +1268,7 @@ className={`grid gap-3 text-sm ${
       value={name}
       onChange={e => setName(e.target.value)}
       placeholder="Nome e cognome"
-      className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm"
+      className="w-full min-w-0 rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
       style={{ borderColor: nameError ? '#dc2626' : undefined }}
     />
 
@@ -1250,7 +1279,7 @@ className={`grid gap-3 text-sm ${
     ) : null}
   </div>
 
-  <div className="grid gap-1">
+  <div className="grid min-w-0 gap-1">
     <label htmlFor="booking-phone" className="text-sm font-bold text-[#0F1D2D]">
       Telefono *
     </label>
@@ -1265,7 +1294,7 @@ className={`grid gap-3 text-sm ${
       onChange={e => setPhone(e.target.value)}
       placeholder="333 1234567"
       inputMode="tel"
-      className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm"
+      className="w-full min-w-0 rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
       style={{ borderColor: phoneError ? '#dc2626' : undefined }}
     />
 
@@ -1274,13 +1303,13 @@ className={`grid gap-3 text-sm ${
         {phoneError}
       </div>
     ) : (
-      <div id="booking-phone-help" className="text-xs text-slate-500">
+      <div id="booking-phone-help" className="text-xs text-slate-500 lg:hidden">
         Usato solo in caso di necessità, ad esempio per variazioni di orario.
       </div>
     )}
   </div>
 
-  <div className="grid gap-1">
+  <div className="grid min-w-0 gap-1 lg:col-span-2">
     <label htmlFor="booking-email" className="text-sm font-bold text-[#0F1D2D]">
       Email *
     </label>
@@ -1295,7 +1324,7 @@ className={`grid gap-3 text-sm ${
   value={email}
   onChange={e => setEmail(e.target.value)}
   placeholder="nome@email.it"
-  className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm"
+  className="w-full min-w-0 rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm lg:px-3 lg:py-2"
   style={{ borderColor: emailError ? '#dc2626' : undefined }}
 />
 
@@ -1304,36 +1333,34 @@ className={`grid gap-3 text-sm ${
         {emailError}
       </div>
     ) : (
-      <div id="booking-email-help" className="text-xs text-slate-500">
+      <div id="booking-email-help" className="text-xs text-slate-500 lg:hidden">
         Riceverai qui conferma, aggiornamenti e promemoria della prenotazione.
       </div>
     )}
   </div>
 
-    <div className="grid gap-1">
-    <label htmlFor="booking-note" className="text-sm font-bold text-[#0F1D2D]">
-      Note <span className="font-medium text-slate-400">(opzionale)</span>
-    </label>
-
-    <textarea
-      id="booking-note"
-      value={note}
-      onChange={e => setNote(e.target.value)}
-      placeholder="Richieste particolari o informazioni utili…"
-      className="rounded-2xl border border-slate-200 px-4 py-3 text-base outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 md:text-sm"
-      rows={3}
-    />
-
-    <div className="text-xs text-slate-500">
-      Non inserire informazioni sanitarie o dati particolari non necessari alla prenotazione.
+    <div className="grid gap-1 lg:col-span-2">
+      <label htmlFor="booking-note" className="text-sm font-bold text-[#0F1D2D]">
+        Note <span className="font-medium text-slate-400">(facoltative)</span>
+      </label>
+      <textarea
+        id="booking-note"
+        value={note}
+        onChange={e => setNote(e.target.value)}
+        placeholder="Richieste particolari o informazioni utili…"
+        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-[#1FA7A6] focus:ring-2 focus:ring-[#1FA7A6]/10 lg:py-1.5"
+        rows={isDesktop ? 1 : 3}
+      />
+      <div className="text-xs text-slate-500">
+        Evita dati sanitari o sensibili non necessari alla prenotazione.
+      </div>
     </div>
-  </div>
 
 
 </div>
 
                         {paymentModeDefault === 'client_choice' && (
-                          <div className="mt-3 grid gap-3">
+                          <div className="mt-3 grid gap-2 lg:mt-1">
                             <div>
                               <div className="text-sm font-black text-[#0F1D2D]">
                                 Pagamento
@@ -1343,13 +1370,13 @@ className={`grid gap-3 text-sm ${
                               </div>
                             </div>
 
-                            <div className="grid gap-2 rounded-3xl border border-slate-200 bg-[#F8FAFC] p-2">
+                            <div className="grid gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-2 lg:grid-cols-2">
                               <button
                                 type="button"
                                 aria-pressed={paymentModeChoice === 'online'}
                                 onClick={() => setPaymentModeChoice('online')}
                                 className={[
-                                  'w-full rounded-2xl border p-3 text-left transition-all duration-200',
+                                  'w-full rounded-xl border p-2.5 text-left transition-all duration-200 lg:p-2',
                                   paymentModeChoice === 'online'
                                     ? 'border-[#1FA7A6] bg-white ring-2 ring-[#1FA7A6]/10'
                                     : 'border-transparent bg-transparent hover:border-slate-200 hover:bg-white',
@@ -1380,7 +1407,7 @@ className={`grid gap-3 text-sm ${
                                       </span>
                                     </div>
 
-                                    <div className="mt-1 text-xs leading-5 text-slate-500">
+                                    <div className="mt-1 text-xs leading-5 text-slate-500 lg:hidden">
                                       Confermi la richiesta e completi il pagamento online.
                                     </div>
                                   </div>
@@ -1392,7 +1419,7 @@ className={`grid gap-3 text-sm ${
                                 aria-pressed={paymentModeChoice === 'in_person'}
                                 onClick={() => setPaymentModeChoice('in_person')}
                                 className={[
-                                  'w-full rounded-2xl border p-3 text-left transition-all duration-200',
+                                  'w-full rounded-xl border p-2.5 text-left transition-all duration-200 lg:p-2',
                                   paymentModeChoice === 'in_person'
                                     ? 'border-[#1FA7A6] bg-white ring-2 ring-[#1FA7A6]/10'
                                     : 'border-transparent bg-transparent hover:border-slate-200 hover:bg-white',
@@ -1417,7 +1444,7 @@ className={`grid gap-3 text-sm ${
                                       Paga in salone
                                     </div>
 
-                                    <div className="mt-1 text-xs leading-5 text-slate-500">
+                                    <div className="mt-1 text-xs leading-5 text-slate-500 lg:hidden">
                                       Invierai la richiesta e pagherai direttamente in sede.
                                     </div>
                                   </div>
@@ -1427,12 +1454,12 @@ className={`grid gap-3 text-sm ${
                           </div>
                         )}
 
-  <label className="flex gap-3 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3 text-xs leading-5 text-slate-600">
+  <label className="flex gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] p-2.5 text-xs leading-4 text-slate-600">
     <input
       type="checkbox"
       checked={privacyAccepted}
       onChange={e => setPrivacyAccepted(e.target.checked)}
-      className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300"
+                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300"
     />
 
     <span>
@@ -1455,7 +1482,7 @@ className={`grid gap-3 text-sm ${
                             type="button"
                             onClick={() => setReviewOpen(true)}
                             disabled={!canSubmit}
-                            className="mt-1 w-full rounded-2xl bg-[#FFC145] px-4 py-3 font-black text-[#0F1D2D] shadow-sm transition hover:-translate-y-[1px] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="mt-0.5 w-full rounded-xl bg-[#FFC145] px-4 py-2.5 font-black text-[#0F1D2D] shadow-sm transition hover:-translate-y-[1px] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             Riepilogo
                           </button>

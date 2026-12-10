@@ -357,7 +357,7 @@ async function deleteRow(id: string) {
 
   return (
   <main className="min-h-screen bg-[#F2F4F7] px-4 py-5 pb-32 text-[#0F1D2D] sm:px-6">
-    <div className="mx-auto grid max-w-7xl gap-5">
+    <div className="mx-auto grid max-w-screen-2xl gap-5">
       {/* HEADER PAGINA */}
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
@@ -387,7 +387,7 @@ async function deleteRow(id: string) {
       <details
         ref={createFormRef}
         id="new-service-form"
-        className="group order-2 scroll-mt-24 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm"
+        className={createFormOpen ? "group order-2 scroll-mt-24 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm" : "hidden"}
         open={createFormOpen}
       >
         <summary className="hidden">
@@ -880,7 +880,7 @@ async function deleteRow(id: string) {
         className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-8px_24px_rgba(15,29,45,0.10)] backdrop-blur"
         style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
       >
-        <div className="mx-auto flex max-w-7xl justify-end px-4 pt-3 sm:px-6">
+        <div className="mx-auto flex max-w-[99rem] justify-end px-4 pt-3 sm:px-6">
           <button
             type="button"
               onClick={toggleCreateForm}
