@@ -987,7 +987,7 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                             Seleziona il giorno in cui vuoi venire.
                           </p>
                         </div>
-                        {!initialDateResolved ? (
+                        {!initialDateResolved && !noNearAvailability ? (
                           <p role="status" className="text-xs font-medium text-slate-500">
                             Cerco il primo giorno con disponibilità…
                           </p>
@@ -1060,9 +1060,9 @@ return effectivePaymentMode === 'online' ? 'Prenota e paga ora' : 'Conferma appu
                               <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs font-medium text-red-700">{errorSlots}</div>
                             ) : null}
                             {!loadingSlots && slots.length === 0 && !errorSlots ? (
-                              <div className={`rounded-xl border p-2.5 text-xs ${isClosedDay ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
-                                <span className="font-bold">{isClosedDay ? 'Giorno di chiusura' : 'Nessun orario disponibile'}</span>{' '}
-                                {isClosedDay ? 'Scegli un’altra data.' : 'Prova a scegliere un altro giorno.'}
+                              <div className={`rounded-xl border px-2 py-1.5 text-[11px] leading-4 ${isClosedDay ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+                                <span className="font-bold">{isClosedDay ? 'Giorno di chiusura.' : 'Nessun orario disponibile.'}</span>{' '}
+                                {isClosedDay ? 'Scegli un’altra data.' : 'Prova un’altra data.'}
                               </div>
                             ) : null}
                             {timePickerOpen ? (
@@ -1352,7 +1352,7 @@ className={`grid gap-3 text-sm ${
         rows={isDesktop ? 1 : 3}
       />
       <div className="text-xs text-slate-500">
-        Non inserire informazioni sanitarie o dati particolari non necessari alla prenotazione.
+        Evita dati sanitari o sensibili non necessari alla prenotazione.
       </div>
     </div>
 
