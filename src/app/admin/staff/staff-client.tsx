@@ -516,7 +516,7 @@ async function deleteStaffAccess(access: StaffAccess) {
 }
    return (
   <main className="min-h-screen bg-[#F2F4F7] px-4 py-5 text-[#0F1D2D] md:px-6">
-    <div className="mx-auto grid max-w-7xl gap-5">
+    <div className="mx-auto grid max-w-screen-2xl gap-5">
       <header>
   <p className="hidden md:block text-sm font-black uppercase tracking-wide text-[#1FA7A6]">
     Area gestore
