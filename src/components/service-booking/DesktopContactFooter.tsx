@@ -30,11 +30,11 @@ export function DesktopContactFooter({ tenant, mapsUrl }: Props) {
             Contatti
           </div>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="mt-1.5 flex w-full items-center gap-1.5">
             {tenant.phone ? (
               <a
                 href={`tel:${tenant.phone}`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
+                className="inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
               >
                 <span>📞</span>
                 <span>Chiama</span>
@@ -46,7 +46,7 @@ export function DesktopContactFooter({ tenant, mapsUrl }: Props) {
                 href={`https://wa.me/${cleanPhoneForWhatsapp(tenant.whatsapp_phone)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
+                className="inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
               >
                 <span>💬</span>
                 <span>WhatsApp</span>
@@ -56,7 +56,7 @@ export function DesktopContactFooter({ tenant, mapsUrl }: Props) {
             {tenant.contact_email ? (
               <a
                 href={`mailto:${tenant.contact_email}`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
+                className="inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
               >
                 <span>✉️</span>
                 <span>Email</span>
@@ -71,13 +71,13 @@ export function DesktopContactFooter({ tenant, mapsUrl }: Props) {
             Social / web
           </div>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="mt-1.5 flex w-full items-center gap-1.5">
             {tenant.instagram_url ? (
               <a
                 href={normalizeInstagramUrl(tenant.instagram_url)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
+                className="inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
               >
                 <span>📷</span>
                 <span>Instagram</span>
@@ -89,7 +89,7 @@ export function DesktopContactFooter({ tenant, mapsUrl }: Props) {
                 href={normalizeUrl(tenant.website_url)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
+                className="inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
               >
                 <span>🌐</span>
                 <span>Sito web</span>
@@ -104,13 +104,13 @@ export function DesktopContactFooter({ tenant, mapsUrl }: Props) {
             Posizione
           </div>
 
-          <div className="mt-1.5">
+          <div className="mt-1.5 w-full">
             {tenant.address && mapsUrl ? (
               <a
                 href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
+                className="inline-flex h-8 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-black text-[#0F1D2D] transition hover:border-[#1FA7A6] hover:text-[#1FA7A6]"
               >
                 <span>📍</span>
                 <span className="truncate">{tenant.address}</span>
