@@ -94,7 +94,7 @@ const loadPendingCount = useCallback(async () => {
 
  return (
   <header className="sticky top-0 z-40 border-b border-[#D7EEF0] bg-gradient-to-r from-[#F3FBFB] via-white to-[#F8FAFC] backdrop-blur-xl md:border-slate-200 md:bg-white/90 md:bg-none">
-    <div className="mx-auto max-w-screen-2xl px-4 py-3 sm:px-6">
+    <div className="mx-auto max-w-[99rem] px-4 py-3 sm:px-6">
      {/* MOBILE */}
 <div className="md:hidden relative flex items-center justify-between gap-3">
   {/* HAMBURGER SINISTRA */}
