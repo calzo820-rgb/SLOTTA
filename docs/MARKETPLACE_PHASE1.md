@@ -149,3 +149,6 @@ la pagina richiede anche il flag separato
 `MARKETPLACE_PUBLIC_LAUNCH_ENABLED=true`, che non viene impostato con questa
 modifica. I flag Preview vanno rimossi dopo il test; non costituiscono
 autorizzazione al lancio pubblico.
+
+
+Per il progetto Supabase Marketplace Preview è disponibile un bootstrap minimo e sintetico in `supabase/preview/marketplace_preview_baseline.sql`. Serve solo a predisporre le tabelle base necessarie prima delle migrazioni ISTAT e Marketplace e non va eseguito sul progetto PrenotaOra.
