@@ -59,11 +59,12 @@ clienti. Il link continua a usare la pagina del salone esistente.
 
 ## Accesso e sicurezza
 
-La tabella Marketplace ha RLS attivo e nessun accesso diretto con ruoli
-`anon` o `authenticated`. Le query server usano il client amministrativo e
-filtri espliciti. La feature flag pubblica è separata dal flag di test interno.
-I metadati noindex riducono l'indicizzazione, ma il controllo server-side è la
-barriera di accesso.
+La tabella Marketplace ha RLS attivo e non è accessibile direttamente al ruolo
+`anon`. Un titolare autenticato può leggere e modificare soltanto le colonne
+della propria preferenza; le coordinate restano riservate al servizio. La
+ricerca pubblica passa da RPC con campi e numero di risultati limitati. La
+feature flag pubblica è separata dal flag di test interno. I metadati noindex
+riducono l'indicizzazione, ma il controllo server-side resta la barriera.
 
 ## Mappa e geolocalizzazione
 
@@ -121,6 +122,8 @@ un RPC separato sul dataset ISTAT.
 ## Non ancora completato
 
 - Non è abilitato in produzione e non è stato effettuato alcun backfill.
+- Al 14 dicembre, la Supabase Marketplace Preview è ancora vuota: bootstrap e
+  migrazioni ISTAT/Marketplace sono preparati ma non applicati.
 - Il flusso live opt-in va verificato con un account titolare nel progetto
   Marketplace Preview prima di considerare completa la V1.
 - Nessuna geocodifica automatica al cambio indirizzo o correzione manuale delle
@@ -137,12 +140,14 @@ La scelta e l'eventuale piano a pagamento restano separati dalla lista.
 
 ## Preview con dati fittizi
 
-Per la revisione visuale il branch `feat/marketplace-hidden-phase1` può attivare
+Per la revisione visuale il branch `codex/marketplace-v1` attiva
 `MARKETPLACE_ENABLED=true` e `MARKETPLACE_DEMO_MODE=true` esclusivamente nelle
 variabili Preview branch-specific di Vercel. Questa modalità serve tre schede
 fittizie con coordinate dimostrative e filtri locali; non interroga Supabase,
 non applica rate limit tramite database e non abilita prenotazioni o
-geocodifica. La pagina mostra un avviso visibile che i dati sono di prova.
+geocodifica. L'autocomplete dei Comuni usa l'RPC ISTAT quando il database
+Preview sarà predisposto. La pagina mostra un avviso visibile che i dati sono
+di prova.
 
 La modalità demo è disabilitata sul runtime Vercel Production. In Production
 la pagina richiede anche il flag separato
@@ -150,5 +155,7 @@ la pagina richiede anche il flag separato
 modifica. I flag Preview vanno rimossi dopo il test; non costituiscono
 autorizzazione al lancio pubblico.
 
-
-Per il progetto Supabase Marketplace Preview è disponibile un bootstrap minimo e sintetico in `supabase/preview/marketplace_preview_baseline.sql`. Serve solo a predisporre le tabelle base necessarie prima delle migrazioni ISTAT e Marketplace e non va eseguito sul progetto PrenotaOra.
+Per il progetto Supabase Marketplace Preview è disponibile un bootstrap
+minimo e sintetico in `supabase/preview/marketplace_preview_baseline.sql`.
+Serve solo a predisporre le tabelle base necessarie prima delle migrazioni
+ISTAT e Marketplace e non va eseguito sul progetto PrenotaOra.
