@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server'
 import { enforceDistributedRateLimit } from '@/lib/apiGuard'
-import { getSupabaseAdmin } from '@/lib/supabaseAdmin'
+import { getSupabasePublicServer } from '@/lib/supabasePublicServer'
 
 export async function GET(request: Request) {
-  const limited = await enforceDistributedRateLimit(request, 'municipality-search', 90, 60_000)
+  const limited = process.env.VERCEL_ENV === 'preview' ? null : await enforceDistributedRateLimit(request, 'municipality-search', 90, 60_000)
   if (limited) return limited
 
   const params = new URL(request.url).searchParams
@@ -16,12 +16,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ municipalities: [] })
   }
 
-  const { data, error } = await getSupabaseAdmin()
-    .from('italian_municipalities')
-    .select('code_istat, name, province_code, province_name, region_name')
-    .ilike('name', `${query}%`)
-    .order('name')
-    .limit(25)
+  const { data, error } = await getSupabasePublicServer().rpc('search_slotta_municipalities', { p_query: query })
 
   if (error) {
     console.error('municipality search failed', { code: error.code })
