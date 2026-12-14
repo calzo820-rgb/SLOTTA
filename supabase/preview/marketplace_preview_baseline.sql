@@ -34,7 +34,10 @@ create table if not exists public.tenant_users (
 alter table public.tenants enable row level security;
 alter table public.tenant_users enable row level security;
 revoke all on public.tenants, public.tenant_users from anon, authenticated;
-grant select, update on public.tenants to authenticated;
+grant select on public.tenants to authenticated;
+grant update (name, slug, logo_url, contact_email, phone, whatsapp_phone,
+              address, instagram_url, website_url)
+on public.tenants to authenticated;
 grant select on public.tenant_users to authenticated;
 
 drop policy if exists preview_owner_reads_own_membership on public.tenant_users;
