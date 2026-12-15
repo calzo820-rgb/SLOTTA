@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { useEffect, useMemo, useState } from 'react'
 import { QRCodeCanvas } from 'qrcode.react'
 import { supabase } from '@/lib/supabaseClient'
+import MarketplaceOptInSection from './MarketplaceOptInSection'
 
 type TenantProfile = {
   id: string
@@ -78,7 +79,7 @@ async function generateUniqueTenantSlug(name: string, tenantId: string) {
 
   return `${baseSlug}-${Date.now().toString(36)}`
 }
-export default function ProfileClient({ tenantId }: { tenantId: string }) {
+export default function ProfileClient({ tenantId, marketplaceSettingsEnabled = false }: { tenantId: string; marketplaceSettingsEnabled?: boolean }) {
   const [profile, setProfile] = useState<TenantProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -846,6 +847,7 @@ async function cancelAccountDeletion() {
                 </div>
                 </div>
               </section>
+              {marketplaceSettingsEnabled ? <MarketplaceOptInSection key={tenantId} /> : null}
             </aside>
           </div>
           </>
