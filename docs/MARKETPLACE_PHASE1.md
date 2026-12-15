@@ -36,9 +36,9 @@ dataset ISTAT installato (7.894 Comuni).
   compaiono solo in lista. L'indirizzo non viene inviato al provider finché
   accesso interno, flag geocodifica e opt-in non sono tutti attivi.
 
-Questa migrazione è preparata nel branch e **non è stata applicata**. Prima di
-applicarla in produzione mostreremo e confermeremo questo schema, dataset e
-comportamento insieme ai dettagli del test previsto.
+Queste migrazioni sono applicate soltanto a Marketplace Preview. Prima di
+applicarle in produzione occorre un'autorizzazione esplicita sullo schema,
+dataset e comportamento.
 
 ## Ricerca e lista
 
@@ -159,3 +159,17 @@ Per il progetto Supabase Marketplace Preview è disponibile un bootstrap
 minimo e sintetico in `supabase/preview/marketplace_preview_baseline.sql`.
 Serve solo a predisporre le tabelle base necessarie prima delle migrazioni
 ISTAT e Marketplace e non va eseguito sul progetto PrenotaOra.
+
+## Verifica Preview — 15 dicembre 2026
+
+Il progetto Supabase isolato contiene baseline sintetico, geografia ridotta a
+Milano e Monza, foundation e controlli gestore. Tre attività fittizie sono state
+inserite per i test: due con adesione e una esclusa. Le RPC hanno restituito
+le due schede aderenti per nome, Comune e categoria; la scheda privata non
+compare. Il ruolo anon può eseguire la ricerca e non leggere direttamente
+la tabella Marketplace. La Preview del branch usa ora la ricerca DB.
+
+Restano da verificare nell'interfaccia l'adesione autenticata e il suo annullamento
+con un titolare di test, e le pagine pubbliche di prenotazione. Le schede sintetiche
+non hanno un flusso di prenotazione configurato. Nessuna migrazione o modifica
+è stata applicata al database di produzione.
